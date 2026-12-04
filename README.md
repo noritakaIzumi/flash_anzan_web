@@ -1,5 +1,27 @@
 # flash_anzan_web
 
+## E2E テスト（Playwright）
+
+初回は依存パッケージと Chromium をインストールします。
+
+```powershell
+npm ci
+npx playwright install chromium
+```
+
+E2E テストを実行すると、ローカルの Vite サーバーが自動で起動します。
+
+```powershell
+npm run test:e2e
+```
+
+音声テストではブラウザーの音声信号を監視し、各数字の表示から前後 150ms 以内の出題音と、ミュート時の無音を確認します。実際のスピーカーから聞こえることは検証しません。
+
+失敗時のスクリーンショット・トレースは `test-results` に、HTML レポートは `playwright-report` に出力されます。
+HTML レポートは `npx playwright show-report` で開けます。
+
+プルリクエスト時には GitHub Actions で E2E テストを自動実行し、失敗時にはレポートと診断情報を成果物として保存します。
+
 ## AWS Amplify へのデプロイ
 
 Web サイトは AWS Amplify で公開しています。
@@ -11,8 +33,8 @@ Web サイトは AWS Amplify で公開しています。
 
 以下がインストール済みであることを前提とします。
 
-- **Volta**：Node.js・npm のバージョン管理に使用します。Node.js は [package.json](package.json) の `volta.node` で `24.11.1` に指定されています。
-- **rustup**：Rust のツールチェーン管理に使用します。Windows では Rust の MSVC ツールチェーンが必要です。
+-   **Volta**：Node.js・npm のバージョン管理に使用します。Node.js は [package.json](package.json) の `volta.node` で `24.11.1` に指定されています。
+-   **rustup**：Rust のツールチェーン管理に使用します。Windows では Rust の MSVC ツールチェーンが必要です。
 
 プロジェクトのルートディレクトリで、各コマンドが利用できることを確認してください。
 
@@ -47,9 +69,9 @@ winget install --exact --id Microsoft.VisualStudio.2022.BuildTools --override "-
 
 1. PowerShell で次のコマンドを実行します。
 
-   ```powershell
-   winget install --exact --id 9N5LW3JBCXKF --source msstore
-   ```
+    ```powershell
+    winget install --exact --id 9N5LW3JBCXKF --source msstore
+    ```
 
 2. Microsoft Store へのサインインを求められた場合は、Microsoft アカウントでサインインし、画面の案内に従ってインストールを完了します。
 3. スタートメニューから **MSIX Packaging Tool** を起動し、ホーム画面が表示されることを確認します。管理者権限を求められた場合は許可してください。

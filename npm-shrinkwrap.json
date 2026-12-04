@@ -22,6 +22,7 @@
                 "vite-plugin-html": "^3.2.2"
             },
             "devDependencies": {
+                "@playwright/test": "^1.65.2",
                 "@tauri-apps/cli": "^2.13.0",
                 "@types/audiosprite": "^0.7.0",
                 "@types/bootstrap": "^5.2.6",
@@ -218,14 +219,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/aix-ppc64/-/aix-ppc64-0.28.1.tgz",
             "integrity": "sha512-Svl7tq8k/08+p6CXPpRjQ1fKX+1odH/BQbb48fV6fj3CWHhsoIOoY87w1oHXm0qEpkIK3ZfVgp0hed3XBXzXMQ==",
-            "cpu": [
-                "ppc64"
-            ],
+            "cpu": ["ppc64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "aix"
-            ],
+            "os": ["aix"],
             "engines": {
                 "node": ">=18"
             }
@@ -234,14 +231,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.28.1.tgz",
             "integrity": "sha512-0k2F129Xdio1TdJfzJ8sy1Q47vUD2NnwdhiAf7drUN1EBTfPf4hsFCtmMgu/6m8JSzsBrlmVjudMBQqOfG8usQ==",
-            "cpu": [
-                "arm"
-            ],
+            "cpu": ["arm"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "android"
-            ],
+            "os": ["android"],
             "engines": {
                 "node": ">=18"
             }
@@ -250,14 +243,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/android-arm64/-/android-arm64-0.28.1.tgz",
             "integrity": "sha512-34EGEbCIAgosYz6goLcopX6Mo7NyGv9tfwEM2/7Ce2VcVRk568iSvniGWcUXIy7wEDR1wzolcxcriFVrWYcwBg==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "android"
-            ],
+            "os": ["android"],
             "engines": {
                 "node": ">=18"
             }
@@ -266,14 +255,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/android-x64/-/android-x64-0.28.1.tgz",
             "integrity": "sha512-dbwY7ltSMDWsRatcRpCnES4F+im88OCUgGZjy52shC7GqHRE/cYlxNbB4Z4UpJswpcc4Qxd2oE/ufM0p61IKng==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "android"
-            ],
+            "os": ["android"],
             "engines": {
                 "node": ">=18"
             }
@@ -282,14 +267,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.28.1.tgz",
             "integrity": "sha512-TZbWkQY7kvTAXbXUT7uVACR5cMHsDiSz9z7ZKAX/RTq/WJEk3QyRr0wZpNhBDX+/0CtdqUIJlOiodQcta6tY3Q==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "darwin"
-            ],
+            "os": ["darwin"],
             "engines": {
                 "node": ">=18"
             }
@@ -298,14 +279,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/darwin-x64/-/darwin-x64-0.28.1.tgz",
             "integrity": "sha512-zfdzgK9ACBNZLI/CyHTOx81SyNbM6YXn7rxSgX97VjyiPl9W1i4Ka4fgKECEoFCKGpvBj5qArWIGgQjOwkgskQ==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "darwin"
-            ],
+            "os": ["darwin"],
             "engines": {
                 "node": ">=18"
             }
@@ -314,14 +291,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/freebsd-arm64/-/freebsd-arm64-0.28.1.tgz",
             "integrity": "sha512-wG2EA8ENdEI0qhkSZMjfqrdY+ziCYCPMmtZjjIwOmXFjmyzEHn+UUxk5of+SYsjtfs3VpnlC7QLzSI5hY/rOAw==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "freebsd"
-            ],
+            "os": ["freebsd"],
             "engines": {
                 "node": ">=18"
             }
@@ -330,14 +303,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/freebsd-x64/-/freebsd-x64-0.28.1.tgz",
             "integrity": "sha512-i7dZ9vQgnvSCzi/rYCXNgtF/U+eKZNJBzu3eTQbRgHnM7tNSizLOkRFAl3qzVc/Op/u5YkHHa4pf/3DOYHthLQ==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "freebsd"
-            ],
+            "os": ["freebsd"],
             "engines": {
                 "node": ">=18"
             }
@@ -346,14 +315,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/linux-arm/-/linux-arm-0.28.1.tgz",
             "integrity": "sha512-qVXBOHQS+d5Y722GwJzJUtOLlX7km3CraOaGormF1pDtPd2C/l1SHRPgjLunLGe51Sh5YYWKMFDyV4SxgMQYTQ==",
-            "cpu": [
-                "arm"
-            ],
+            "cpu": ["arm"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">=18"
             }
@@ -362,14 +327,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/linux-arm64/-/linux-arm64-0.28.1.tgz",
             "integrity": "sha512-yHs+0uc8+nvEAfAfxrWQKK5peSNzBc4PegcMO0EJ2hT71uA7vB8Ihg2e77R2P7SG5uYjPbHlLLmve4LLLRCf0g==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">=18"
             }
@@ -378,14 +339,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/linux-ia32/-/linux-ia32-0.28.1.tgz",
             "integrity": "sha512-d1z4ZuP0ajrfz/FhGT4vv278rX8KnPPJx8i5+AtK7TYbx9Le9F1hyzurZpkEyjkGa9dUGhQow4C1NmeGvqxN2w==",
-            "cpu": [
-                "ia32"
-            ],
+            "cpu": ["ia32"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">=18"
             }
@@ -394,14 +351,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.28.1.tgz",
             "integrity": "sha512-M5sRjUVZrkm1OAPR3dlOYzNmN+loZKGVi1VUQGrwuqLcbR6qeAz+famMhjASeH3YVKvZz+zT1jlh/keC3Rj/lg==",
-            "cpu": [
-                "loong64"
-            ],
+            "cpu": ["loong64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">=18"
             }
@@ -410,14 +363,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.28.1.tgz",
             "integrity": "sha512-mRObBZeHh2OxcBFPWE/FjylkRgZdYuiTR3vaTozquCGOH14iP9oN4x4Ge81CoIDYQrXmIxpFumJBu5MtZpnQJQ==",
-            "cpu": [
-                "mips64el"
-            ],
+            "cpu": ["mips64el"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">=18"
             }
@@ -426,14 +375,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.28.1.tgz",
             "integrity": "sha512-slScBsMAb3GFDcdrCgLwZtPYRoH2H/youv10QiZyRjmsP48fznoveWytSgCI/R0ZcUgpc0ZhIUEx6LHts8yrfQ==",
-            "cpu": [
-                "ppc64"
-            ],
+            "cpu": ["ppc64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">=18"
             }
@@ -442,14 +387,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/linux-riscv64/-/linux-riscv64-0.28.1.tgz",
             "integrity": "sha512-kw0owk1o0GFETUJyW0jc0G4Yzs0BHZn0JDZ8JRT088vjJYX777BAs1fDGxAC+q831qOs2DTC96mNsG2opdfyyQ==",
-            "cpu": [
-                "riscv64"
-            ],
+            "cpu": ["riscv64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">=18"
             }
@@ -458,14 +399,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/linux-s390x/-/linux-s390x-0.28.1.tgz",
             "integrity": "sha512-/lAIjX8aYFRByhh6L5rYtPEDRqa9de/4V/juOXcta5frjvzXO4/sqEtyytse0g3zZFuWu5cDN0MkLz2qRDD2Ag==",
-            "cpu": [
-                "s390x"
-            ],
+            "cpu": ["s390x"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">=18"
             }
@@ -474,14 +411,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.1.tgz",
             "integrity": "sha512-u/anNYF2mmVOEDwLtnQ1wOr3EZ9sTNGLWrsYGYwHWzGA3Si84IOkHXlbWTD1NB+9/1lcnweYKO54uhxZydNzfA==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">=18"
             }
@@ -490,14 +423,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/netbsd-arm64/-/netbsd-arm64-0.28.1.tgz",
             "integrity": "sha512-oks0DYbLwWMmaakTsCb+zL4E+aHRVLom9IJZOAthMQEPiQmydXHkziYEsGYRx0uNV/IjEKGAV941JzH02pflqw==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "netbsd"
-            ],
+            "os": ["netbsd"],
             "engines": {
                 "node": ">=18"
             }
@@ -506,14 +435,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/netbsd-x64/-/netbsd-x64-0.28.1.tgz",
             "integrity": "sha512-aeL6lAnN89Hz43Mlh1G8ARasbuoYvSITDEx0tHh5b7jJnHcssqgjy9Yx430GDpmCa6OyrKoS0aNRjKundRizGg==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "netbsd"
-            ],
+            "os": ["netbsd"],
             "engines": {
                 "node": ">=18"
             }
@@ -522,14 +447,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/openbsd-arm64/-/openbsd-arm64-0.28.1.tgz",
             "integrity": "sha512-MEFJe5C3R8pwXdZ5Y21oo6m7ePiS0d9pWucn99O/wvyJZChoIQKrQDxKrGeW8F5+T0okTHesAmDeiHDTIq0V/Q==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "openbsd"
-            ],
+            "os": ["openbsd"],
             "engines": {
                 "node": ">=18"
             }
@@ -538,14 +459,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/openbsd-x64/-/openbsd-x64-0.28.1.tgz",
             "integrity": "sha512-i/ZLIOafE0Z8cI/XANJAixoJL/uRAoS2xOA3rb0xN+KK0K177cMAsQYkzHtBrtMXAKuAc7HGgcWiZ/sRC1Nxgw==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "openbsd"
-            ],
+            "os": ["openbsd"],
             "engines": {
                 "node": ">=18"
             }
@@ -554,14 +471,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/openharmony-arm64/-/openharmony-arm64-0.28.1.tgz",
             "integrity": "sha512-ge+Z7EXFNt2BO1oAMsVpiQ8EwndV9i1xXerAeTIK7AtPs3bKFXQM7nlRxDSIUIMeueR1CNXxqztLzdNeReKBJg==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "openharmony"
-            ],
+            "os": ["openharmony"],
             "engines": {
                 "node": ">=18"
             }
@@ -570,14 +483,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/sunos-x64/-/sunos-x64-0.28.1.tgz",
             "integrity": "sha512-BEjgtECkL3vY+SaSQ6nzVfiALUeFxpawyp8Jmf5PtYhf1Ug40N1h/hxlhts+f1FvSvarEigdxS3BlSMI2PJLcQ==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "sunos"
-            ],
+            "os": ["sunos"],
             "engines": {
                 "node": ">=18"
             }
@@ -586,14 +495,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/win32-arm64/-/win32-arm64-0.28.1.tgz",
             "integrity": "sha512-lCv9eK/H6ZJWbE7bh2nw54CZ9M2nupBxJcTsdk/QQnWkdSjKGuxmmH8/GWrlT1eMmZfn4dGcCjRte397WqfQXA==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "win32"
-            ],
+            "os": ["win32"],
             "engines": {
                 "node": ">=18"
             }
@@ -602,14 +507,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/win32-ia32/-/win32-ia32-0.28.1.tgz",
             "integrity": "sha512-zvb/mB2bSCoJOpoCBgYKKpX6YM6mJBlBUVUtVj41DlZJVEB6/0CKlRYxP5wWl1C1ILiCoAU5wZZ4q1P3qeS6Eg==",
-            "cpu": [
-                "ia32"
-            ],
+            "cpu": ["ia32"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "win32"
-            ],
+            "os": ["win32"],
             "engines": {
                 "node": ">=18"
             }
@@ -618,14 +519,10 @@
             "version": "0.28.1",
             "resolved": "https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.28.1.tgz",
             "integrity": "sha512-bm4Mowrv+GXMlpWX++EcXw/iLyd1o3+bJkC2DkWXYVvgZCqD/bSj9ctZeAMC3cIxgjRVR2Dufaiu4YPxr5gW1A==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "win32"
-            ],
+            "os": ["win32"],
             "engines": {
                 "node": ">=18"
             }
@@ -992,15 +889,11 @@
             "version": "2.6.0",
             "resolved": "https://registry.npmjs.org/@parcel/watcher-android-arm64/-/watcher-android-arm64-2.6.0.tgz",
             "integrity": "sha512-trgpLSCKRC/huFjXX/Smh+0sWe4+YtKfktIToiMl59ghz7z+qkH6kMvNnUbLyRs9N11t8l4svSCs1+5B3rOAhA==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "dev": true,
             "license": "MIT",
             "optional": true,
-            "os": [
-                "android"
-            ],
+            "os": ["android"],
             "engines": {
                 "node": ">= 10.0.0"
             },
@@ -1013,15 +906,11 @@
             "version": "2.6.0",
             "resolved": "https://registry.npmjs.org/@parcel/watcher-darwin-arm64/-/watcher-darwin-arm64-2.6.0.tgz",
             "integrity": "sha512-Y3QV0gl7Q1zbfueunkWIERICbEojQFCgpyG7YqOGNFLsckXyI1xu9mAIUpKY9QBYzBtSkN8dBPwd3yiAO9ovMw==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "dev": true,
             "license": "MIT",
             "optional": true,
-            "os": [
-                "darwin"
-            ],
+            "os": ["darwin"],
             "engines": {
                 "node": ">= 10.0.0"
             },
@@ -1034,15 +923,11 @@
             "version": "2.6.0",
             "resolved": "https://registry.npmjs.org/@parcel/watcher-darwin-x64/-/watcher-darwin-x64-2.6.0.tgz",
             "integrity": "sha512-Ohv6OpzhUfKYD7Beb8kDvG0jbIxORCYY1JRdZnaBtnjjkJxgD7ZVL0nw2sCYd0yTMKTvz3nnTnOF3cDifK+kvw==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "dev": true,
             "license": "MIT",
             "optional": true,
-            "os": [
-                "darwin"
-            ],
+            "os": ["darwin"],
             "engines": {
                 "node": ">= 10.0.0"
             },
@@ -1055,15 +940,11 @@
             "version": "2.6.0",
             "resolved": "https://registry.npmjs.org/@parcel/watcher-freebsd-x64/-/watcher-freebsd-x64-2.6.0.tgz",
             "integrity": "sha512-5HmXvDgs8VK+74jF9y9/2FE3/OnlcKmc56tjmSrEuZjpSZOGL+fvAu+HKJBdPs9uwoP2hE6TlSUpXZ/C5jUFmQ==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "dev": true,
             "license": "MIT",
             "optional": true,
-            "os": [
-                "freebsd"
-            ],
+            "os": ["freebsd"],
             "engines": {
                 "node": ">= 10.0.0"
             },
@@ -1076,15 +957,11 @@
             "version": "2.6.0",
             "resolved": "https://registry.npmjs.org/@parcel/watcher-linux-arm-glibc/-/watcher-linux-arm-glibc-2.6.0.tgz",
             "integrity": "sha512-Ps/hui3A+vMbjdqlqAowK2ZL8+BO8dBjxeWXj6npTBs3jx4wWmbPpaLuqwrQrSqIVMCnpWo238bJ1U37GhQOYg==",
-            "cpu": [
-                "arm"
-            ],
+            "cpu": ["arm"],
             "dev": true,
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">= 10.0.0"
             },
@@ -1097,15 +974,11 @@
             "version": "2.6.0",
             "resolved": "https://registry.npmjs.org/@parcel/watcher-linux-arm-musl/-/watcher-linux-arm-musl-2.6.0.tgz",
             "integrity": "sha512-9c6AUHgHoG+IY88MRIHupztQiQnrbqHYQjkM2btA+Bf/wQnQMuiD0Wfk1EVv3TlNT3x41uU71rn6E4xh/+zvkw==",
-            "cpu": [
-                "arm"
-            ],
+            "cpu": ["arm"],
             "dev": true,
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">= 10.0.0"
             },
@@ -1118,15 +991,11 @@
             "version": "2.6.0",
             "resolved": "https://registry.npmjs.org/@parcel/watcher-linux-arm64-glibc/-/watcher-linux-arm64-glibc-2.6.0.tgz",
             "integrity": "sha512-yHRqS2owEXe6Hic9z6Mh1ECsCd+ODVOGvZDyciqRd21+v+o+DnXMOrw50DSpIG2sb8GPEaPPmfeCAWKPJdq46g==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "dev": true,
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">= 10.0.0"
             },
@@ -1139,15 +1008,11 @@
             "version": "2.6.0",
             "resolved": "https://registry.npmjs.org/@parcel/watcher-linux-arm64-musl/-/watcher-linux-arm64-musl-2.6.0.tgz",
             "integrity": "sha512-WhB2e/V7rqdHHWZusBSPuy5Ei8S6lSz6FE5TKKQz5h3a0O+C+mhY7vxU9b/stqvMb8beLnPY82ZrFTLKs+SrKA==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "dev": true,
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">= 10.0.0"
             },
@@ -1160,15 +1025,11 @@
             "version": "2.6.0",
             "resolved": "https://registry.npmjs.org/@parcel/watcher-linux-x64-glibc/-/watcher-linux-x64-glibc-2.6.0.tgz",
             "integrity": "sha512-ulGE6x6Oz6iAwg75T8YQSoguBWasniIbX+QWpaYPcCnDOpdWX3k+4xbEYPZVLxOuoJI+svJJPD3sEj8G7lrQ3A==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "dev": true,
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">= 10.0.0"
             },
@@ -1181,15 +1042,11 @@
             "version": "2.6.0",
             "resolved": "https://registry.npmjs.org/@parcel/watcher-linux-x64-musl/-/watcher-linux-x64-musl-2.6.0.tgz",
             "integrity": "sha512-tkBYKt7YQrjIJWYDnto2YgO8MRkjlMTSNoRHzsXinBqbLdeOM3L32wPZJvIZxqaLMfSlS/4sUjH/6STVP/XDLw==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "dev": true,
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">= 10.0.0"
             },
@@ -1202,15 +1059,11 @@
             "version": "2.6.0",
             "resolved": "https://registry.npmjs.org/@parcel/watcher-win32-arm64/-/watcher-win32-arm64-2.6.0.tgz",
             "integrity": "sha512-gIZAP23jaHjGWasY/TY6yL7NHFClf0Ga7FN+iINvk+KN94rhm94lYZhFsbYFNcA04/onvGD9kKmiJLJB2HbNwQ==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "dev": true,
             "license": "MIT",
             "optional": true,
-            "os": [
-                "win32"
-            ],
+            "os": ["win32"],
             "engines": {
                 "node": ">= 10.0.0"
             },
@@ -1223,21 +1076,33 @@
             "version": "2.6.0",
             "resolved": "https://registry.npmjs.org/@parcel/watcher-win32-x64/-/watcher-win32-x64-2.6.0.tgz",
             "integrity": "sha512-cA+/pXV2YkfxlIcXOQ5fSWqAzzPyD78/x5qbK/I0vUkrlYHA8TIz+MXjAbGouguKVSI4bOmkTSJ1/poVSsgt+A==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "dev": true,
             "license": "MIT",
             "optional": true,
-            "os": [
-                "win32"
-            ],
+            "os": ["win32"],
             "engines": {
                 "node": ">= 10.0.0"
             },
             "funding": {
                 "type": "opencollective",
                 "url": "https://opencollective.com/parcel"
+            }
+        },
+        "node_modules/@playwright/test": {
+            "version": "1.65.2",
+            "resolved": "https://registry.npmjs.org/@playwright/test/-/test-1.65.2.tgz",
+            "integrity": "sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==",
+            "dev": true,
+            "license": "Apache-2.0",
+            "dependencies": {
+                "playwright": "1.65.2"
+            },
+            "bin": {
+                "playwright": "cli.js"
+            },
+            "engines": {
+                "node": ">=20"
             }
         },
         "node_modules/@popperjs/core": {
@@ -1280,326 +1145,226 @@
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-android-arm-eabi/-/rollup-android-arm-eabi-4.62.3.tgz",
             "integrity": "sha512-c0wdcekXtQvvn5Tsrk/+op/gUArrbWaFduBnTLP2l1cKLSQs4diMWjJw3m6A0DdzT8dAAX95KpkJ3qynCePbmw==",
-            "cpu": [
-                "arm"
-            ],
+            "cpu": ["arm"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "android"
-            ]
+            "os": ["android"]
         },
         "node_modules/@rollup/rollup-android-arm64": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-android-arm64/-/rollup-android-arm64-4.62.3.tgz",
             "integrity": "sha512-3YjElDdWN+qXAFbJ/CzPV+0wspLqh54k/I6GfdYtEJRqg7buSgc1yPM3B+93j1M4neobtkATHZTmxK2AMVGfnA==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "android"
-            ]
+            "os": ["android"]
         },
         "node_modules/@rollup/rollup-darwin-arm64": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-darwin-arm64/-/rollup-darwin-arm64-4.62.3.tgz",
             "integrity": "sha512-Pch2pFNOxxz1hTjypIdPyRTR6riiwRl84+VcN9djS680fw+Co1nAJINrdpqp7KV0NvyuU8ilZXZCjd7ykJl1GQ==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "darwin"
-            ]
+            "os": ["darwin"]
         },
         "node_modules/@rollup/rollup-darwin-x64": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-darwin-x64/-/rollup-darwin-x64-4.62.3.tgz",
             "integrity": "sha512-LEuncFUHFiF8t4yZVZvvZA1wk0pjAscRnsrn1EfTEmN4HXotBi2YtcnLRyaK6UbuczW7xZS5ES+81Rdz8Z0T6g==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "darwin"
-            ]
+            "os": ["darwin"]
         },
         "node_modules/@rollup/rollup-freebsd-arm64": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-freebsd-arm64/-/rollup-freebsd-arm64-4.62.3.tgz",
             "integrity": "sha512-zvBUvsQUpOWALdDsk6qbS8bXf2VxmPisuudNDrY7x0p0jBdsoZl8HsHczIOgkQiZldmcacMKtBzpoGVNeIe2bQ==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "freebsd"
-            ]
+            "os": ["freebsd"]
         },
         "node_modules/@rollup/rollup-freebsd-x64": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-freebsd-x64/-/rollup-freebsd-x64-4.62.3.tgz",
             "integrity": "sha512-C2KmNrcSem/AMg984H/dev+si0lieQGdXdR/lYGJnuumXnFb9Y7QdiI62obFdLlxRYLBv4P0eUVIDbD4c1vVvw==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "freebsd"
-            ]
+            "os": ["freebsd"]
         },
         "node_modules/@rollup/rollup-linux-arm-gnueabihf": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-arm-gnueabihf/-/rollup-linux-arm-gnueabihf-4.62.3.tgz",
             "integrity": "sha512-ggXnsTAEzNQx74XpunRsiZ9aBZDsI7XIa0hm2nzR9f4WzH5/f/d73ZSDaC5ejJ8YLY4NW+V3wr0tjOaeCq8hqA==",
-            "cpu": [
-                "arm"
-            ],
+            "cpu": ["arm"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ]
+            "os": ["linux"]
         },
         "node_modules/@rollup/rollup-linux-arm-musleabihf": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-arm-musleabihf/-/rollup-linux-arm-musleabihf-4.62.3.tgz",
             "integrity": "sha512-2vng+FlzNUhKZxtej3IUqJgbZoQk2M/dwQM20+ULV0R/E/8tr9/P6uEf2iiGIk4HL0zMKh5Jry7mUHdUOvyGgA==",
-            "cpu": [
-                "arm"
-            ],
+            "cpu": ["arm"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ]
+            "os": ["linux"]
         },
         "node_modules/@rollup/rollup-linux-arm64-gnu": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-arm64-gnu/-/rollup-linux-arm64-gnu-4.62.3.tgz",
             "integrity": "sha512-LLLFZKt4/Nraf9rxDkhiU8QVgLF4WmCkfr0L4fj0fPfIZFBib0DeiFk1hhaYKd03LFAFJcxHslhDFlNJLylf5Q==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ]
+            "os": ["linux"]
         },
         "node_modules/@rollup/rollup-linux-arm64-musl": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-arm64-musl/-/rollup-linux-arm64-musl-4.62.3.tgz",
             "integrity": "sha512-WJkdQCvS9sWNOUBJZfQRKpZGFBztRzcowI+nndmflKgU4XY+3a420FgTOSKTsVqJbnzSxeT4vaJalpOaPo2YCQ==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ]
+            "os": ["linux"]
         },
         "node_modules/@rollup/rollup-linux-loong64-gnu": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-loong64-gnu/-/rollup-linux-loong64-gnu-4.62.3.tgz",
             "integrity": "sha512-PwHXCCS2n64/1Ot6rP1YEYA02MGYBcQlr8CSZZyrUG2O7NH6NklYmvr9v3Jy+5e/eDeNchc/ukmKJi9LuflMIQ==",
-            "cpu": [
-                "loong64"
-            ],
+            "cpu": ["loong64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ]
+            "os": ["linux"]
         },
         "node_modules/@rollup/rollup-linux-loong64-musl": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-loong64-musl/-/rollup-linux-loong64-musl-4.62.3.tgz",
             "integrity": "sha512-vUjxINQu3RC8NZS3ykk1gN65gIz8pAopOq2HXuZhiIxHdx7TFvDG+jgrdSgInu1Eza4/Rfi2VzZgyIgEH4WOaw==",
-            "cpu": [
-                "loong64"
-            ],
+            "cpu": ["loong64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ]
+            "os": ["linux"]
         },
         "node_modules/@rollup/rollup-linux-ppc64-gnu": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-ppc64-gnu/-/rollup-linux-ppc64-gnu-4.62.3.tgz",
             "integrity": "sha512-wzko4aJ13+0G3kGnviCg5gnXFKd40izKsrf2uOw12US4XqprkDrmwOpeW14aSNa37V8bfPcz5Fkob6LZ3BAPmA==",
-            "cpu": [
-                "ppc64"
-            ],
+            "cpu": ["ppc64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ]
+            "os": ["linux"]
         },
         "node_modules/@rollup/rollup-linux-ppc64-musl": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-ppc64-musl/-/rollup-linux-ppc64-musl-4.62.3.tgz",
             "integrity": "sha512-8120ue0JUMSwy11stlwnfdX3pPd+WZYGCDBwEHWtIHi6pOpZmsEF5QKB7a/UN+XFdqvobxz98kv8RTqikyCEBw==",
-            "cpu": [
-                "ppc64"
-            ],
+            "cpu": ["ppc64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ]
+            "os": ["linux"]
         },
         "node_modules/@rollup/rollup-linux-riscv64-gnu": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-riscv64-gnu/-/rollup-linux-riscv64-gnu-4.62.3.tgz",
             "integrity": "sha512-XLFHnR3tXMjbOCh2vtVJHmxt+995uJsTERQyseFDRA0xxMxyTZPLa3OIUlyFaO4mF/Lu0FjmWHCuPXJT1n/IOg==",
-            "cpu": [
-                "riscv64"
-            ],
+            "cpu": ["riscv64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ]
+            "os": ["linux"]
         },
         "node_modules/@rollup/rollup-linux-riscv64-musl": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-riscv64-musl/-/rollup-linux-riscv64-musl-4.62.3.tgz",
             "integrity": "sha512-se6yXvNGMIl0f+RQzyh7XAmia8/9kplQx424wnG2w0C1oi6XgO6Y8otKhdXFHbHs88Ihavzmvh1NWjuovE76BQ==",
-            "cpu": [
-                "riscv64"
-            ],
+            "cpu": ["riscv64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ]
+            "os": ["linux"]
         },
         "node_modules/@rollup/rollup-linux-s390x-gnu": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-s390x-gnu/-/rollup-linux-s390x-gnu-4.62.3.tgz",
             "integrity": "sha512-gNoxRefktVIiGflpONuxWWXZAzIQG++z9qHO3xKwk4WdDMuQja3JHGfE1u0i3PfPDyvhypdk+WrgIJqLhGG7sg==",
-            "cpu": [
-                "s390x"
-            ],
+            "cpu": ["s390x"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ]
+            "os": ["linux"]
         },
         "node_modules/@rollup/rollup-linux-x64-gnu": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-x64-gnu/-/rollup-linux-x64-gnu-4.62.3.tgz",
             "integrity": "sha512-V4KtWtQfAFMU7+9/A/VDps/VI8CHd3cYz0L8sgJzz8qK7eY7wI4ruFD82UYIYvW9Z4DtlTfhQcsl4XyPHW5uSg==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ]
+            "os": ["linux"]
         },
         "node_modules/@rollup/rollup-linux-x64-musl": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-x64-musl/-/rollup-linux-x64-musl-4.62.3.tgz",
             "integrity": "sha512-LBx9LYXvj2CBkMkjLdNAWLwH0MLMin7do2VcVo9kVPibGLkY0BQQut2fv7NVqkXqZ/CrAu9LqDHVV1xHCMpCPw==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ]
+            "os": ["linux"]
         },
         "node_modules/@rollup/rollup-openbsd-x64": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-openbsd-x64/-/rollup-openbsd-x64-4.62.3.tgz",
             "integrity": "sha512-ABVf3Q0RCu7NcyCCOZQI0pJ3GuSdfSl8EXcy88QtdceIMIoCUdfhsJChZ64L9zVM2aJHjde1Bhn5uqSRcX9ySA==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "openbsd"
-            ]
+            "os": ["openbsd"]
         },
         "node_modules/@rollup/rollup-openharmony-arm64": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-openharmony-arm64/-/rollup-openharmony-arm64-4.62.3.tgz",
             "integrity": "sha512-+2Cy/ldweGBLlPIKsQLF8U5N44a0KDdbrk1rAjHOM9M2K+kGdIVjHLmmrZIcx+9Ny3ke/1JomCsDI1ocb11+sg==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "openharmony"
-            ]
+            "os": ["openharmony"]
         },
         "node_modules/@rollup/rollup-win32-arm64-msvc": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-win32-arm64-msvc/-/rollup-win32-arm64-msvc-4.62.3.tgz",
             "integrity": "sha512-dtZvzc8BedpSaFNy75x6uiWwAGTH+aZHDtdrqP6qk+WcLJrfti6sGje1ZJ9UxyzDLF23d/mV+PaMwuC0hL7UVA==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "win32"
-            ]
+            "os": ["win32"]
         },
         "node_modules/@rollup/rollup-win32-ia32-msvc": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-win32-ia32-msvc/-/rollup-win32-ia32-msvc-4.62.3.tgz",
             "integrity": "sha512-Rj8Ra4noo+aYy7sKBggCx0407mws34kAb1ySyWuq5DAtFBQdkSwnsjCgPrhPe9cvgBKZIukpE+CVHvORCS93kQ==",
-            "cpu": [
-                "ia32"
-            ],
+            "cpu": ["ia32"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "win32"
-            ]
+            "os": ["win32"]
         },
         "node_modules/@rollup/rollup-win32-x64-gnu": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-win32-x64-gnu/-/rollup-win32-x64-gnu-4.62.3.tgz",
             "integrity": "sha512-vp7N084ew/odXn2gi/mzm9mUkQu9l6AiN6dt4IeUM2Uvm9o+cVmP+YkqbMOteLbiGgqBBlJZjIMYVCfOOIVbVQ==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "win32"
-            ]
+            "os": ["win32"]
         },
         "node_modules/@rollup/rollup-win32-x64-msvc": {
             "version": "4.62.3",
             "resolved": "https://registry.npmjs.org/@rollup/rollup-win32-x64-msvc/-/rollup-win32-x64-msvc-4.62.3.tgz",
             "integrity": "sha512-MOG/3gTOn4Fwf574RVOaY61I5o6P90legkFADiTyn1hyjNydT+cerU2rLUwPdZkKKyJ+iT+K9p7WXK4LM1Ka6g==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "license": "MIT",
             "optional": true,
-            "os": [
-                "win32"
-            ]
+            "os": ["win32"]
         },
         "node_modules/@tauri-apps/cli": {
             "version": "2.13.0",
@@ -1635,15 +1400,11 @@
             "version": "2.13.0",
             "resolved": "https://registry.npmjs.org/@tauri-apps/cli-darwin-arm64/-/cli-darwin-arm64-2.13.0.tgz",
             "integrity": "sha512-xqWG7E1j6HEcU0ZMXIxNP5MqtR3LKfvb+6iH5bvG6e3QgpaEP1Syz/j1fnX7M55Raqi6Rs4FJGTHlsG8C65Mtg==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "dev": true,
             "license": "Apache-2.0 OR MIT",
             "optional": true,
-            "os": [
-                "darwin"
-            ],
+            "os": ["darwin"],
             "engines": {
                 "node": ">= 10"
             }
@@ -1652,15 +1413,11 @@
             "version": "2.13.0",
             "resolved": "https://registry.npmjs.org/@tauri-apps/cli-darwin-x64/-/cli-darwin-x64-2.13.0.tgz",
             "integrity": "sha512-L4WEEqEc7WH3KFCnbpSUnlPud5Qs/CQ+i1USaOvhwTy3PO3JpeW1sTKB7WKUG9QeGke7tE1KL8liVd8/3lpqgg==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "dev": true,
             "license": "Apache-2.0 OR MIT",
             "optional": true,
-            "os": [
-                "darwin"
-            ],
+            "os": ["darwin"],
             "engines": {
                 "node": ">= 10"
             }
@@ -1669,15 +1426,11 @@
             "version": "2.13.0",
             "resolved": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm-gnueabihf/-/cli-linux-arm-gnueabihf-2.13.0.tgz",
             "integrity": "sha512-SRjozN64oQgs1I8ErMsNqTKmlSSyAQ9yVM7X+0FUkZQ0isqx42qOzJ02HkKhoEG/+ucZ15HjsL+LEe0ooFjxVg==",
-            "cpu": [
-                "arm"
-            ],
+            "cpu": ["arm"],
             "dev": true,
             "license": "Apache-2.0 OR MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">= 10"
             }
@@ -1686,15 +1439,11 @@
             "version": "2.13.0",
             "resolved": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm64-gnu/-/cli-linux-arm64-gnu-2.13.0.tgz",
             "integrity": "sha512-ZZWiHcyrtLCCoUdfOBVWazKwDtc/c09BXrxziXcL2lUSnUBOWpzd9ROo0EzNDGDJEFB8S4cQHx+wRG6GL2MyFA==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "dev": true,
             "license": "Apache-2.0 OR MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">= 10"
             }
@@ -1703,15 +1452,11 @@
             "version": "2.13.0",
             "resolved": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm64-musl/-/cli-linux-arm64-musl-2.13.0.tgz",
             "integrity": "sha512-0W9GgBF155WPbcVnYJHxDxVXDM/gYSywGKfGZIQrMMLv03AqeMcc+mxz4/NZBT5FO36jHPxhy8VNiy0yk+qfzQ==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "dev": true,
             "license": "Apache-2.0 OR MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">= 10"
             }
@@ -1720,15 +1465,11 @@
             "version": "2.13.0",
             "resolved": "https://registry.npmjs.org/@tauri-apps/cli-linux-riscv64-gnu/-/cli-linux-riscv64-gnu-2.13.0.tgz",
             "integrity": "sha512-1kKCOh768IIoqgE4o7g5zhi5SnbzqW8p82RmPcg8zFYLb17+LNwvMzpJexUWqIM2U2QkbT8rH0wfcjiaR6rTDA==",
-            "cpu": [
-                "riscv64"
-            ],
+            "cpu": ["riscv64"],
             "dev": true,
             "license": "Apache-2.0 OR MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">= 10"
             }
@@ -1737,15 +1478,11 @@
             "version": "2.13.0",
             "resolved": "https://registry.npmjs.org/@tauri-apps/cli-linux-x64-gnu/-/cli-linux-x64-gnu-2.13.0.tgz",
             "integrity": "sha512-Riq+64bPGAFoLjgnqcslFIb0Rijnm5oCjLCX6xZETWClNPMADmHflCyNwLO7XO3s97Uv6ZX2yTnpwULAyII08A==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "dev": true,
             "license": "Apache-2.0 OR MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">= 10"
             }
@@ -1754,15 +1491,11 @@
             "version": "2.13.0",
             "resolved": "https://registry.npmjs.org/@tauri-apps/cli-linux-x64-musl/-/cli-linux-x64-musl-2.13.0.tgz",
             "integrity": "sha512-xbkW27qp9+YrU1pLebEJy300jH9NtUWEAMpMsCYS3KiZ00jv9ui3p26YWINhTgo+Yj53CDTK9B7ROViCKAluqQ==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "dev": true,
             "license": "Apache-2.0 OR MIT",
             "optional": true,
-            "os": [
-                "linux"
-            ],
+            "os": ["linux"],
             "engines": {
                 "node": ">= 10"
             }
@@ -1771,15 +1504,11 @@
             "version": "2.13.0",
             "resolved": "https://registry.npmjs.org/@tauri-apps/cli-win32-arm64-msvc/-/cli-win32-arm64-msvc-2.13.0.tgz",
             "integrity": "sha512-gjjU8TYHXPenmQvmdvJYwGX1KNHBG/3dXviJvBuX2S1hV4uOFMulTVWnPKPn3N/HgfCn0p5+7HzPKKobdNAfSg==",
-            "cpu": [
-                "arm64"
-            ],
+            "cpu": ["arm64"],
             "dev": true,
             "license": "Apache-2.0 OR MIT",
             "optional": true,
-            "os": [
-                "win32"
-            ],
+            "os": ["win32"],
             "engines": {
                 "node": ">= 10"
             }
@@ -1788,15 +1517,11 @@
             "version": "2.13.0",
             "resolved": "https://registry.npmjs.org/@tauri-apps/cli-win32-ia32-msvc/-/cli-win32-ia32-msvc-2.13.0.tgz",
             "integrity": "sha512-9Ln67dSuuIaVJAhdvOnJOtD9gQxeHCvhQ6OcbkxaM0EZu1Ed1ZqxImpyVBov6c7AJfzpollO93i7ZXJGsnYMtQ==",
-            "cpu": [
-                "ia32"
-            ],
+            "cpu": ["ia32"],
             "dev": true,
             "license": "Apache-2.0 OR MIT",
             "optional": true,
-            "os": [
-                "win32"
-            ],
+            "os": ["win32"],
             "engines": {
                 "node": ">= 10"
             }
@@ -1805,15 +1530,11 @@
             "version": "2.13.0",
             "resolved": "https://registry.npmjs.org/@tauri-apps/cli-win32-x64-msvc/-/cli-win32-x64-msvc-2.13.0.tgz",
             "integrity": "sha512-IPcIRMjzAXgYTH+rQxFQFwrHu4/3txIA2ONNmQpWUCHXQgukazrPYJrKaMJSjDh83ysbusjsQ16Z89qhtxFNJA==",
-            "cpu": [
-                "x64"
-            ],
+            "cpu": ["x64"],
             "dev": true,
             "license": "Apache-2.0 OR MIT",
             "optional": true,
-            "os": [
-                "win32"
-            ],
+            "os": ["win32"],
             "engines": {
                 "node": ">= 10"
             }
@@ -3083,9 +2804,7 @@
             "dev": true,
             "license": "MIT",
             "peer": true,
-            "workspaces": [
-                "packages/*"
-            ],
+            "workspaces": ["packages/*"],
             "dependencies": {
                 "@eslint-community/eslint-utils": "^4.8.0",
                 "@eslint-community/regexpp": "^4.12.2",
@@ -3270,10 +2989,7 @@
             "resolved": "https://registry.npmjs.org/eslint-plugin-es-x/-/eslint-plugin-es-x-7.8.0.tgz",
             "integrity": "sha512-7Ds8+wAAoV3T+LAKeu39Y5BzXCrGKrcISfgKEqTS4BDN8SFEDQd0S43jiQ8vIa3wUKD07qitZdfzlenSi8/0qQ==",
             "dev": true,
-            "funding": [
-                "https://github.com/sponsors/ota-meshi",
-                "https://opencollective.com/eslint"
-            ],
+            "funding": ["https://github.com/sponsors/ota-meshi", "https://opencollective.com/eslint"],
             "license": "MIT",
             "dependencies": {
                 "@eslint-community/eslint-utils": "^4.1.2",
@@ -3654,9 +3370,7 @@
             "hasInstallScript": true,
             "license": "MIT",
             "optional": true,
-            "os": [
-                "darwin"
-            ],
+            "os": ["darwin"],
             "engines": {
                 "node": "^8.16.0 || ^10.6.0 || >=11.0.0"
             }
@@ -5027,6 +4741,35 @@
             "license": "MIT",
             "engines": {
                 "node": ">= 0.4.0"
+            }
+        },
+        "node_modules/playwright": {
+            "version": "1.65.2",
+            "resolved": "https://registry.npmjs.org/playwright/-/playwright-1.65.2.tgz",
+            "integrity": "sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==",
+            "dev": true,
+            "license": "Apache-2.0",
+            "dependencies": {
+                "playwright-core": "1.65.2"
+            },
+            "bin": {
+                "playwright": "cli.js"
+            },
+            "engines": {
+                "node": ">=20"
+            }
+        },
+        "node_modules/playwright-core": {
+            "version": "1.65.2",
+            "resolved": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.2.tgz",
+            "integrity": "sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==",
+            "dev": true,
+            "license": "Apache-2.0",
+            "bin": {
+                "playwright-core": "cli.js"
+            },
+            "engines": {
+                "node": ">=20"
             }
         },
         "node_modules/postcss": {
