@@ -7,6 +7,8 @@
 # Compiled app directory
 /dist
 /build
+/playwright-report
+/test-results
 
 # Complexity samples
 /data/complexitySampleMap

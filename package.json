@@ -17,6 +17,7 @@
         "vite-plugin-html": "^3.2.2"
     },
     "devDependencies": {
+        "@playwright/test": "^1.65.2",
         "@tauri-apps/cli": "^2.13.0",
         "@types/audiosprite": "^0.7.0",
         "@types/bootstrap": "^5.2.6",
@@ -51,7 +52,8 @@
         "build:complexity_map": "ts-node tools/createComplexityThresholdMap.ts",
         "build:sound": "ts-node tools/combineSounds.ts",
         "build:html_readme": "node tools/convertReadmeToHtml.ts",
-        "test": "echo \"Error: no test specified\" && exit 1",
+        "test": "npm run test:e2e",
+        "test:e2e": "playwright test",
         "lint": "npm run lint:eslint; npm run lint:prettier",
         "lint:eslint": "eslint --fix './**/*.{js,ts}'",
         "lint:prettier": "prettier --write './**/*.{js,ts}'",

@@ -14,7 +14,12 @@ export default [
             parserOptions: {
                 ...eslintConfigLove.languageOptions.parserOptions,
                 projectService: {
-                    allowDefaultProject: ['eslint.config.js'],
+                    allowDefaultProject: [
+                        'eslint.config.js',
+                        'playwright.config.ts',
+                        'tests/e2e/flash-addition.spec.ts',
+                        'tests/e2e/flash-sound.spec.ts',
+                    ],
                 },
             },
             globals: {
