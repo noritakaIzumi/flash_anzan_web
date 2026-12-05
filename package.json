@@ -54,9 +54,10 @@
         "build:html_readme": "node tools/convertReadmeToHtml.ts",
         "test": "npm run test:e2e",
         "test:e2e": "playwright test",
-        "lint": "npm run lint:eslint; npm run lint:prettier",
+        "lint": "npm run lint:eslint && npm run lint:prettier && npm run lint:yaml",
         "lint:eslint": "eslint --fix './**/*.{js,ts}'",
         "lint:prettier": "prettier --write './**/*.{js,ts}'",
+        "lint:yaml": "prettier --check './**/*.{yml,yaml}'",
         "update-version": "bash ./scripts/update_version",
         "prepare": "husky install",
         "tauri": "tauri"
@@ -77,6 +78,9 @@
     "lint-staged": {
         "**/*.{js,ts}": [
             "eslint --fix",
+            "prettier --write --ignore-unknown"
+        ],
+        "**/*.{yml,yaml}": [
             "prettier --write --ignore-unknown"
         ]
     }
