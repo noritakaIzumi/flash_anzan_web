@@ -17,6 +17,7 @@
         "vite-plugin-html": "^3.2.2"
     },
     "devDependencies": {
+        "@commitlint/cli": "^20.0.0",
         "@playwright/test": "^1.65.2",
         "@tauri-apps/cli": "^2.13.0",
         "@types/audiosprite": "^0.7.0",
@@ -54,6 +55,7 @@
         "build:html_readme": "node tools/convertReadmeToHtml.ts",
         "test": "npm run test:e2e",
         "test:e2e": "playwright test",
+        "test:commit-message": "node --test tests/commit-message.test.cjs",
         "lint": "npm run lint:eslint && npm run lint:prettier && npm run lint:yaml",
         "lint:eslint": "eslint --fix './**/*.{js,ts}'",
         "lint:prettier": "prettier --write './**/*.{js,ts}'",

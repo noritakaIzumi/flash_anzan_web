@@ -22,6 +22,17 @@ HTML レポートは `npx playwright show-report` で開けます。
 
 プルリクエスト時には GitHub Actions で E2E テストを自動実行し、失敗時にはレポートと診断情報を成果物として保存します。
 
+## コミットメッセージ
+
+Husky の `commit-msg` フックで Conventional Commits 形式を検証します。scope は省略できます。破壊的変更は `!` で表し、本文も記述できます。
+
+```text
+feat: 学習履歴を追加
+fix(audio)!: 再生設定を変更
+```
+
+自動生成された merge commit メッセージも検証対象となり、そのままでは拒否されます。
+
 ## AWS Amplify へのデプロイ
 
 Web サイトは AWS Amplify で公開しています。
