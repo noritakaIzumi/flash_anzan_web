@@ -64,6 +64,9 @@
         "url": "https://github.com/noritakaIzumi/flash_anzan_web/issues"
     },
     "homepage": "https://github.com/noritakaIzumi/flash_anzan_web/blob/main/README.md",
+    "engines": {
+        "node": "24.11.1"
+    },
     "volta": {
         "node": "24.11.1"
     },

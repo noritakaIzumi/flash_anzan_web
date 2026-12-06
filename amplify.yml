@@ -3,7 +3,14 @@ frontend:
   phases:
     build:
       commands:
+        - nvm install 24.11.1
+        - nvm use 24.11.1
+        - node --version
+        - npm --version
         - npm ci
+        - sudo dnf install -y atk at-spi2-atk at-spi2-core alsa-lib cups-libs gtk3 libdrm mesa-libgbm libxkbcommon libXcomposite libXcursor libXdamage libXext libXi libXrandr libXScrnSaver libXtst nss nspr pango
+        - npx playwright install chromium
+        - CI=true npm run test:e2e -- --workers=1
         - npm run build
     postBuild:
       commands:

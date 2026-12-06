@@ -44,7 +44,9 @@ fix(audio)!: 再生設定を変更
 ## AWS Amplify へのデプロイ
 
 Web サイトは AWS Amplify で公開しています。
-ビルド設定は [amplify.yml](amplify.yml) を参照してください。`npm ci` と `npm run build` を実行し、`dist` を公開対象にしています。
+ビルド設定は [amplify.yml](amplify.yml) を参照してください。Node.js は `nvm` で `24.11.1` に固定し、バージョンをログに出力してから依存関係をインストールします。E2E 用 GitHub Actions は [package.json](package.json) の `engines.node` を参照し、リリース用 GitHub Actions は Volta を使って同ファイルの `volta.node` を使用します。バージョンを更新する場合は `engines.node` と `volta.node` を揃え、Amplify の `nvm` 指定も更新してください。Amazon Linux 2023 のビルドイメージで Chromium の実行依存をインストールし、`npm ci` の後に CI モード・1 ワーカーで Playwright E2E テストを実行します。テストが失敗するとビルドが停止するため、デプロイされません。テストが成功した場合に `npm run build` を実行し、`dist` を公開します。
+
+Playwright の HTML レポートと診断情報はビルド環境内の `playwright-report` と `test-results` に生成されますが、Amplify の公開成果物には含まれません。また、Playwright は Amplify の Cypress 専用テストレポート画面には表示されません。
 
 ## Windows でのデスクトップアプリのビルド
 
