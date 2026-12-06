@@ -41,7 +41,7 @@
         "preview": "vite preview",
         "sync:android": "npm run build -- --mode mobile && npx cap sync android",
         "build:complexity_map": "ts-node tools/createComplexityThresholdMap.ts",
-        "build:sound": "ts-node tools/combineSounds.ts",
+        "build:sound": "node tools/buildSounds.js",
         "build:html_readme": "node tools/convertReadmeToHtml.ts",
         "test": "npm run test:e2e",
         "test:e2e": "playwright test",

@@ -2,7 +2,7 @@
 
 ## 音声スプライトの生成
 
-音声スプライトを再生成する場合は、FFmpeg をインストールし、`ffmpeg` コマンドを PATH に追加してください。入力音声は `src/sounds` に置き、次のコマンドで Ogg/WAV のスプライトと Howler の再生設定を生成します。
+音声スプライトの生成には Docker が必要です。FFmpeg は Docker イメージ内で実行するため、開発者の PC にインストールする必要はありません。Docker Desktop などを起動し、入力音声を `src/sounds` に置いてから次のコマンドを実行すると、Ogg/WAV のスプライトと Howler の再生設定を生成します。初回実行時や Dockerfile の変更後は、生成用イメージがビルドされます。
 
 ```powershell
 npm run build:sound

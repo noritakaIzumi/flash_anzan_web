@@ -17,6 +17,7 @@ export default [
                     allowDefaultProject: [
                         'eslint.config.js',
                         'playwright.config.ts',
+                        'tools/buildSounds.js',
                         'tests/e2e/flash-addition.spec.ts',
                         'tests/e2e/flash-sound.spec.ts',
                         'tests/e2e/flash-sprite.spec.ts',
@@ -27,6 +28,12 @@ export default [
                 ...globals.browser,
                 ...globals.node,
             },
+        },
+    },
+    {
+        files: ['tools/buildSounds.js'],
+        rules: {
+            '@typescript-eslint/explicit-function-return-type': 'off',
         },
     },
     {
