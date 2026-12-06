@@ -49,6 +49,8 @@
         "test:commit-message": "node --test tests/commit-message.test.cjs",
         "check:app-version": "node scripts/check-app-version.cjs",
         "test:app-version": "node --test tests/app-version.test.cjs",
+        "check:pr-app-version": "node scripts/check-pr-app-version.cjs",
+        "test:pr-app-version": "node --test tests/pr-app-version.test.cjs",
         "check:node-version": "node scripts/check-node-version.cjs",
         "test:node-version": "node --test tests/node-version.test.cjs",
         "lint": "npm run lint:eslint && npm run lint:prettier && npm run lint:yaml",
