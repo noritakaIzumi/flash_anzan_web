@@ -30,6 +30,10 @@ HTML レポートは `npx playwright show-report` で開けます。
 
 プルリクエスト時には GitHub Actions で E2E テストを自動実行し、失敗時にはレポートと診断情報を成果物として保存します。
 
+## Node.js バージョン設定の確認
+
+コミット前に Husky がステージ済み設定を検査し、`package.json` の `engines.node` を基準に `volta.node`、`npm-shrinkwrap.json`、Amplify のバージョンと E2E・Release の GitHub Actions の参照設定が一致していることを確認します。`engines.node` は範囲指定ではなく正確なバージョンを指定してください。プルリクエスト時にも [node-version.yml](.github/workflows/node-version.yml) で同じ検査と検査スクリプトのテストを実行します。ローカルで手動実行する場合は `npm run check:node-version` と `npm run test:node-version` を使います。
+
 ## コミットメッセージ
 
 Husky の `commit-msg` フックで Conventional Commits 形式を検証します。scope は省略できます。破壊的変更は `!` で表し、本文も記述できます。
@@ -44,7 +48,7 @@ fix(audio)!: 再生設定を変更
 ## AWS Amplify へのデプロイ
 
 Web サイトは AWS Amplify で公開しています。
-ビルド設定は [amplify.yml](amplify.yml) を参照してください。Node.js は `nvm` で `24.11.1` に固定し、バージョンをログに出力してから依存関係をインストールします。E2E 用 GitHub Actions は [package.json](package.json) の `engines.node` を参照し、リリース用 GitHub Actions は Volta を使って同ファイルの `volta.node` を使用します。バージョンを更新する場合は `engines.node` と `volta.node` を揃え、Amplify の `nvm` 指定も更新してください。Amazon Linux 2023 のビルドイメージで Chromium の実行依存をインストールし、`npm ci` の後に CI モード・1 ワーカーで Playwright E2E テストを実行します。テストが失敗するとビルドが停止するため、デプロイされません。テストが成功した場合に `npm run build` を実行し、`dist` を公開します。
+ビルド設定は [amplify.yml](amplify.yml) を参照してください。Node.js は `nvm` で `24.11.1` に固定し、バージョンをログに出力してから依存関係をインストールします。E2E 用 GitHub Actions の `setup-node` は [package.json](package.json) の `volta.node` を優先して参照し、リリース用 GitHub Actions も Volta を使って同じ設定を使用します。バージョンを更新する場合は `engines.node` と `volta.node` を揃え、Amplify の `nvm` 指定も更新してください。Amazon Linux 2023 のビルドイメージで Chromium の実行依存をインストールし、`npm ci` の後に CI モード・1 ワーカーで Playwright E2E テストを実行します。テストが失敗するとビルドが停止するため、デプロイされません。テストが成功した場合に `npm run build` を実行し、`dist` を公開します。
 
 Playwright の HTML レポートと診断情報はビルド環境内の `playwright-report` と `test-results` に生成されますが、Amplify の公開成果物には含まれません。また、Playwright は Amplify の Cypress 専用テストレポート画面には表示されません。
 
