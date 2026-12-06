@@ -13,6 +13,7 @@ const configurationPaths = [
     'amplify.yml',
     '.github/workflows/e2e.yml',
     '.github/workflows/release.yml',
+    '.github/workflows/store-release.yml',
     '.github/workflows/node-version.yml',
     'src-tauri/Cargo.toml',
     'src-tauri/Cargo.lock',
@@ -48,6 +49,13 @@ function makeValidConfigurations(expectedVersion = '24.11.1') {
         }),
         '.github/workflows/release.yml': stringify({
             jobs: { release: { steps: [{ uses: 'volta-cli/action@v4' }] } },
+        }),
+        '.github/workflows/store-release.yml': stringify({
+            jobs: {
+                'build-msix': {
+                    steps: [{ uses: 'actions/setup-node@v6', with: { 'node-version-file': 'package.json' } }],
+                },
+            },
         }),
         '.github/workflows/node-version.yml': stringify({
             on: { pull_request: {} },
@@ -151,6 +159,13 @@ test('rejects missing or inconsistent Amplify and GitHub workflow settings', () 
     releaseWithOverride.jobs.release.steps.push({ uses: 'actions/setup-node@v6', with: { 'node-version': '20' } })
     overriddenRelease['.github/workflows/release.yml'] = stringify(releaseWithOverride)
     assertRejected(overriddenRelease, /release\.yml/)
+
+    const missingStoreNodeVersionFile = makeValidConfigurations()
+    const storeRelease = parseYamlConfiguration(missingStoreNodeVersionFile, '.github/workflows/store-release.yml')
+    storeRelease.jobs['build-msix'].steps[0].with['node-version-file'] = 'package.json'
+    storeRelease.jobs['build-msix'].steps[0].with['node-version'] = '20'
+    missingStoreNodeVersionFile['.github/workflows/store-release.yml'] = stringify(storeRelease)
+    assertRejected(missingStoreNodeVersionFile, /store-release\.yml/)
 
     const missingPullRequestTrigger = makeValidConfigurations()
     const nodeVersionWorkflow = parseYamlConfiguration(missingPullRequestTrigger, '.github/workflows/node-version.yml')

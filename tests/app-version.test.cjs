@@ -197,6 +197,13 @@ test('pre-commit rejects a staged application mismatch and accepts matching sett
         '.github/workflows/release.yml': stringify({
             jobs: { release: { steps: [{ uses: 'volta-cli/action@v4' }] } },
         }),
+        '.github/workflows/store-release.yml': stringify({
+            jobs: {
+                'build-msix': {
+                    steps: [{ uses: 'actions/setup-node@v6', with: { 'node-version-file': 'package.json' } }],
+                },
+            },
+        }),
         '.github/workflows/node-version.yml': nodeWorkflow,
         'src-tauri/Cargo.toml': `[package]\nname = "aurora-flash"\nversion = "${appVersion}"\n`,
         'src-tauri/Cargo.lock': `[[package]]\nname = "aurora-flash"\nversion = "${appVersion}"\n`,

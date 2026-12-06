@@ -32,7 +32,7 @@ HTML レポートは `npx playwright show-report` で開けます。
 
 ## Node.js バージョン設定の確認
 
-コミット前に Husky がステージ済み設定を検査し、`package.json` の `engines.node` を基準に `volta.node`、`npm-shrinkwrap.json`、Amplify のバージョンと E2E・Release の GitHub Actions の参照設定が一致していることを確認します。`engines.node` は範囲指定ではなく正確なバージョンを指定してください。プルリクエスト時にも [node-version.yml](.github/workflows/node-version.yml) で同じ検査と検査スクリプトのテストを実行します。ローカルで手動実行する場合は `npm run check:node-version` と `npm run test:node-version` を使います。
+コミット前に Husky がステージ済み設定を検査し、`package.json` の `engines.node` を基準に `volta.node`、`npm-shrinkwrap.json`、Amplify のバージョンと E2E・Release・Store Release の GitHub Actions の参照設定が一致していることを確認します。`engines.node` は範囲指定ではなく正確なバージョンを指定してください。プルリクエスト時にも [node-version.yml](.github/workflows/node-version.yml) で同じ検査と検査スクリプトのテストを実行します。ローカルで手動実行する場合は `npm run check:node-version` と `npm run test:node-version` を使います。
 
 ## アプリのバージョン更新
 
@@ -44,9 +44,9 @@ npm run update-version -- r
 
 引数には更新する桁を指定します。
 
-- `M`：メジャーバージョンを上げ、マイナーとパッチを `0` にします。
-- `m`：マイナーバージョンを上げ、パッチを `0` にします。
-- `r`：パッチバージョンを上げます。
+-   `M`：メジャーバージョンを上げ、マイナーとパッチを `0` にします。
+-   `m`：マイナーバージョンを上げ、パッチを `0` にします。
+-   `r`：パッチバージョンを上げます。
 
 スクリプトは `package.json` と Tauri の `Cargo.toml` を更新し、npm と Cargo のロックファイルを再生成します。再生成で依存パッケージのバージョンも変わる場合があるため、終了後にアプリバージョンの整合性を確認し、ロックファイルを含む差分を確認してください。
 
@@ -112,9 +112,9 @@ winget install --exact --id Microsoft.VisualStudio.2022.BuildTools --override "-
 
 インストールオプションの詳細は [Microsoft の公式ドキュメント](https://learn.microsoft.com/en-us/visualstudio/install/use-command-line-parameters-to-install-visual-studio?view=vs-2022) を参照してください。
 
-### MSIX Packaging Tool のインストール（MSIX 形式で配布する場合）
+### MSIX Packaging Tool のインストール（手動で MSI を変換する場合）
 
-ビルドしたデスクトップアプリのインストーラーを MSIX 形式に変換する場合は、MSIX Packaging Tool をインストールします。Windows 10 バージョン 1809 以降（Windows 11 を含む）と、ツールを実行するための管理者権限が必要です。
+このツールは手動で MSI を変換するときに使います。Microsoft Store 用 GitHub Actions は Tauri 実行ファイルから MSIX を直接作るため、MSIX Packaging Tool は使いません。Windows 10 バージョン 1809 以降（Windows 11 を含む）と、ツールを実行するための管理者権限が必要です。
 
 1. PowerShell で次のコマンドを実行します。
 
@@ -137,3 +137,65 @@ npm run tauri build
 ```
 
 GitHub Actions のリリース設定は [release.yml](.github/workflows/release.yml) を参照してください。この手順はローカルの Windows 環境向けです。
+
+## Microsoft Store への更新申請
+
+[release.yml](.github/workflows/release.yml) は `main` への push で MSI を含む GitHub Release の下書きを作ります。下書きを公開すると [store-release.yml](.github/workflows/store-release.yml) が起動し、公開 Release のタグのソースから Tauri の x64 実行ファイルをビルドし、MSIX を直接作成します。Release に添付した MSI や MSIX Packaging Tool は使いません。申請は初期状態では無効です。
+
+MSIX 作成には GitHub-hosted Windows の Windows SDK `MakeAppx.exe` を使い、MSIX の ID・発行者・Application ID・版・x64 アーキテクチャを検証します。Store 申請ジョブは別の新しい Windows VM で実行し、生成した MSIX だけを受け取ります。申請ジョブでは Release ソースやそのスクリプトを checkout・実行しません。
+
+### WebView2 の注意
+
+この方式では Tauri の実行ファイルのみを MSIX に含め、WebView2 Runtime のセットアッププログラムは含めません。`tauri.conf.json` の `embedBootstrapper` は MSI 用の設定であり、この MSIX では実行されません。Windows 11 には Evergreen WebView2 Runtime が含まれますが、Windows 10 では未導入の端末があります。対象とする Windows バージョンのクリーンな端末で、Runtime がない場合のインストール・起動も確認してください。必要な Runtime の配布方法が確定するまでは Store 申請を有効にしないでください。
+
+### GitHub の設定
+
+初回実行前に、リポジトリの **Settings → Environments** で次の Environment を作成し、それぞれ **Required reviewers** を設定してください。Environment を作成せず実行すると、GitHub が保護ルールなしで自動作成する場合があります。
+
+| Environment             | 保護対象                                               |
+| ----------------------- | ------------------------------------------------------ |
+| `microsoft-store-build` | Release タグのコード checkout、Tauri ビルド、MSIX 作成 |
+| `microsoft-store`       | Store 認証情報の使用と Microsoft Store への申請        |
+
+両方の Environment に自分の GitHub アカウントを **Required reviewers** として追加します。自分で Release を公開して承認する場合は **Prevent self-review** を有効にしないでください。管理者が承認を迂回できないよう **Allow administrators to bypass configured protection rules** は無効にします。各承認ルールを保存してから Release を公開してください。GitHub のプランや公開範囲によって Required reviewers を利用できない場合、この承認ゲートは機能しません。
+
+`microsoft-store-build` は承認後に公開タグのソースをビルドしますが、Secret は使いません。`microsoft-store` の承認後に別の Windows VM で Store CLI を実行します。`MSSTORE_SUBMISSION_ENABLED` が `false` または未設定の場合もビルドと MSIX 成果物の保存は行われ、申請ジョブだけがスキップされます。
+
+以下は **Settings → Secrets and variables → Actions → Variables** にリポジトリ Variable として登録します。特に `MSSTORE_PRODUCT_ID` は workflow の `concurrency` グループにも使うため、Environment Variable ではなくリポジトリ Variable にしてください。既存の MSIX または Partner Center の製品 ID 情報を確認し、値を推測しないでください。
+
+| 名前                          | 値                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| `MSSTORE_PRODUCT_ID`          | `Aurora Flash` の Partner Center Store ID                                      |
+| `MSIX_PACKAGE_NAME`           | 既存 MSIX の `<Identity Name>`                                                 |
+| `MSIX_PUBLISHER`              | 既存 MSIX の `<Identity Publisher>`（`CN=...` を含む値）                       |
+| `MSIX_PUBLISHER_DISPLAY_NAME` | 既存 MSIX の `<PublisherDisplayName>`                                          |
+| `MSIX_APPLICATION_ID`         | 既存 MSIX の `<Application Id>`                                                |
+| `MSIX_PACKAGE_ARCHITECTURE`   | 現在は `x64` のみ対応。既存パッケージが x64 以外ならこの workflow は使えません |
+| `MSIX_BASE_VERSION`           | Store で公開済みの 4 桁パッケージ版。現在確認済みの値は `0.42.1.0`             |
+| `MSSTORE_SUBMISSION_ENABLED`  | 最初は `false` または未設定。更新試験後にだけ `true`                           |
+
+`microsoft-store` Environment の **Environment secrets** に次を登録します。
+
+| 名前                             | 値                                                                  |
+| -------------------------------- | ------------------------------------------------------------------- |
+| `AZURE_AD_TENANT_ID`             | Partner Center と関連付けた Entra テナント ID                       |
+| `AZURE_AD_APPLICATION_CLIENT_ID` | Partner Center で Manager 権限を付与したアプリ登録のクライアント ID |
+| `AZURE_AD_APPLICATION_SECRET`    | 上記アプリ登録のクライアントシークレット                            |
+| `SELLER_ID`                      | Partner Center の Seller ID                                         |
+
+同名の Repository Secret は削除し、同名の Organization Secret もこのリポジトリで利用できないようにしてください。Environment Secret が設定されていない場合に、古い Repository / Organization Secret が選ばれることを防ぎます。
+
+以前の MSIX Packaging Tool 用 `MSIX_CONVERSION_TEMPLATE_BASE64` と `MSIX_CONVERSION_MACHINE_PASSWORD` は使わなくなりました。不要なら `microsoft-store` Environment から削除してください。GitHub に登録済みの Secret 値は再表示できません。
+
+Partner Center のアプリは既に公開済みの無料アプリである必要があります。Entra アプリ登録には Microsoft の手順に従って Partner Center の `Manager` 権限を割り当てます。Secret の値はチャットや workflow ログに出さないでください。
+
+### 動作と安全確認
+
+1. MSIX Packaging Tool の Package editor で既存 MSIX を確認し、Identity の `Name`、`Publisher`、`ProcessorArchitecture`、`Version`、`Application` の `Id` と `Properties` の `PublisherDisplayName` を Variables に登録します。アプリケーション ID は Identity Name から推測せず、既存の `<Application Id>` を使ってください。
+2. `MSSTORE_SUBMISSION_ENABLED` を `false` のまま、正式な GitHub Release の下書きを公開します。`microsoft-store-build` を承認するとタグのソースから MSIX を作り、MakeAppx で再度展開して Identity 等を検査した後、`store-msix-<tag>` 成果物を 7 日間保存します。`microsoft-store` の申請ジョブはスキップされます。
+3. 成果物を確認し、Package identity、アプリの起動、既存版からの更新、設定・保存データの移行を試験します。MakeAppx が作る MSIX は未署名です。ローカル試験では既存 Identity の Publisher に一致する開発用証明書で別コピーを署名・信頼し、Store 提出用の成果物は変更しないでください。
+4. MSIX Packaging Tool で変換した既存パッケージから直接生成 MSIX への初回更新では、ファイル配置やユーザーデータの扱いが異なる可能性があります。WebView2 Runtime がない Windows 10 端末でも動作するか確認し、Runtime の配布方針が決まるまでは申請を有効にしないでください。
+5. Partner Center に編集中・審査中の申請がないことを確認してから `MSSTORE_SUBMISSION_ENABLED` を `true` にします。次の正式 Release 公開後は `microsoft-store` の承認を行うと、workflow が CLI で状態を確認してから提出します。保留中または状態を確認できない場合は提出を停止します。
+6. Store で新バージョンが公開された後、`MSIX_BASE_VERSION` を公開済みの値（例：`0.43.1.0`）に更新します。次の Release タグ `v0.44.0` は `0.44.0.0` として扱い、baseline より大きい場合だけ進みます。
+
+`msstore publish` は Partner Center の既存申請下書きを作り直します。この workflow は状態を確認できない場合も停止しますが、Partner Center を同時に人が編集する競合までは防げません。審査中・編集中の申請がある間は実行しないでください。提出後も Microsoft の審査があり、GitHub Release の公開と Store での公開は同時ではありません。
