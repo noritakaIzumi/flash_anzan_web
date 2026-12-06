@@ -52,7 +52,7 @@ function makeValidConfigurations(expectedVersion = '24.11.1') {
         }),
         '.github/workflows/store-release.yml': stringify({
             jobs: {
-                submit: {
+                'build-msix': {
                     steps: [{ uses: 'actions/setup-node@v6', with: { 'node-version-file': 'package.json' } }],
                 },
             },
@@ -162,8 +162,8 @@ test('rejects missing or inconsistent Amplify and GitHub workflow settings', () 
 
     const missingStoreNodeVersionFile = makeValidConfigurations()
     const storeRelease = parseYamlConfiguration(missingStoreNodeVersionFile, '.github/workflows/store-release.yml')
-    storeRelease.jobs.submit.steps[0].with['node-version-file'] = 'package.json'
-    storeRelease.jobs.submit.steps[0].with['node-version'] = '20'
+    storeRelease.jobs['build-msix'].steps[0].with['node-version-file'] = 'package.json'
+    storeRelease.jobs['build-msix'].steps[0].with['node-version'] = '20'
     missingStoreNodeVersionFile['.github/workflows/store-release.yml'] = stringify(storeRelease)
     assertRejected(missingStoreNodeVersionFile, /store-release\.yml/)
 

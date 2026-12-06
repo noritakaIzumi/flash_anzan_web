@@ -13,7 +13,6 @@ function makeRelease(overrides = {}) {
         draft: false,
         prerelease: false,
         tag_name: 'v0.43.1',
-        assets: [{ id: 123, name: 'Aurora_Flash_0.43.1_x64_en-US.msi', size: 1024, state: 'uploaded' }],
         ...overrides,
     }
 }
@@ -23,11 +22,7 @@ function validateTaggedRelease(release, baselineVersion) {
 }
 
 test('accepts a stable release newer than the existing Store package', () => {
-    assert.deepEqual(validateTaggedRelease(makeRelease(), '0.42.1.0'), {
-        packageVersion: '0.43.1.0',
-        msiAssetId: 123,
-        msiAssetSize: 1024,
-    })
+    assert.deepEqual(validateTaggedRelease(makeRelease(), '0.42.1.0'), { packageVersion: '0.43.1.0' })
 })
 
 test('rejects drafts and prereleases', () => {
@@ -64,37 +59,10 @@ test('rejects invalid Store baselines and components outside the MSIX version ra
     )
 })
 
-test('requires exactly one uploaded, nonempty MSI asset', () => {
-    assert.throws(() => validateTaggedRelease(makeRelease({ assets: [] }), '0.42.1.0'), /exactly one MSI/)
-    assert.throws(
-        () =>
-            validateTaggedRelease(
-                makeRelease({
-                    assets: [
-                        { id: 123, name: 'app-x64.msi', size: 1024, state: 'uploaded' },
-                        { id: 124, name: 'app-x86.msi', size: 1024, state: 'uploaded' },
-                    ],
-                }),
-                '0.42.1.0'
-            ),
-        /exactly one MSI/
-    )
-    assert.throws(
-        () =>
-            validateTaggedRelease(
-                makeRelease({ assets: [{ id: 123, name: 'app.msi', size: 0, state: 'uploaded' }] }),
-                '0.42.1.0'
-            ),
-        /valid ID or size/
-    )
-    assert.throws(
-        () =>
-            validateTaggedRelease(
-                makeRelease({ assets: [{ id: 123, name: 'app.msi', size: 1024, state: 'new' }] }),
-                '0.42.1.0'
-            ),
-        /finished uploading/
-    )
+test('does not require a release MSI because the Store package is built from the tagged source', () => {
+    assert.deepEqual(validateTaggedRelease(makeRelease({ assets: [] }), '0.42.1.0'), {
+        packageVersion: '0.43.1.0',
+    })
 })
 
 test('allows submission only when Partner Center confirms a published state without a pending draft', () => {
@@ -114,19 +82,46 @@ test('allows submission only when Partner Center confirms a published state with
     assert.throws(() => validateSubmissionStatus('Published', 1), /Could not read/)
 })
 
-test('runs Store submission only for published releases on the configured Windows packaging runner', () => {
+test('builds the Store MSIX on GitHub-hosted Windows and submits it in an isolated approved job', () => {
     const workflow = YAML.parse(
         fs.readFileSync(path.join(projectRoot, '.github', 'workflows', 'store-release.yml'), 'utf8')
     )
     assert.deepEqual(workflow.on.release.types, ['published'])
-    assert.equal(workflow.jobs.submit.environment, 'microsoft-store')
-    assert.deepEqual(workflow.jobs.submit['runs-on'], ['self-hosted', 'Windows', 'msix-packaging-tool'])
+    const buildJob = workflow.jobs['build-msix']
+    const submitJob = workflow.jobs.submit
+    assert.equal(buildJob.environment, 'microsoft-store-build')
+    assert.equal(buildJob['runs-on'], 'windows-latest')
     assert.equal(
-        workflow.jobs.submit.steps.some((step) => step.name === 'Stop if a Partner Center submission is pending'),
+        buildJob.steps.some((step) => step.name === 'Build Tauri x64 executable'),
         true
     )
     assert.equal(
-        workflow.jobs.submit.steps.some((step) => step.name === 'Submit MSIX to Microsoft Store'),
+        buildJob.steps.some((step) => step.name === 'Create and validate the MSIX package'),
+        true
+    )
+    assert.equal(
+        buildJob.steps.some((step) => step.uses?.startsWith('actions/upload-artifact@')),
+        true
+    )
+    assert.equal(submitJob.environment, 'microsoft-store')
+    assert.equal(submitJob.needs, 'build-msix')
+    assert.equal(submitJob['runs-on'], 'windows-latest')
+    assert.match(submitJob.if, /MSSTORE_SUBMISSION_ENABLED == 'true'/)
+    assert.equal(
+        submitJob.steps.some((step) => step.uses?.startsWith('actions/checkout@')),
+        false
+    )
+    assert.equal(
+        submitJob.steps.some((step) => step.uses?.startsWith('actions/download-artifact@')),
+        true
+    )
+    const statusCheck = submitJob.steps.find((step) => step.name === 'Stop if a Partner Center submission is pending')
+    assert.ok(statusCheck)
+    assert.match(statusCheck.run, /Could not verify the Partner Center submission status/)
+    assert.match(statusCheck.run, /pending submission/)
+    assert.match(statusCheck.run, /\bpublished\b/)
+    assert.equal(
+        submitJob.steps.some((step) => step.name === 'Submit MSIX to Microsoft Store'),
         true
     )
 })

@@ -111,7 +111,7 @@ function validateConfigurations(configurations) {
         errors.push('.github/workflows/release.yml: release job must set up Node.js with Volta, without setup-node')
     }
 
-    const storeReleaseSetupNodes = getSteps(storeReleaseWorkflow, 'submit').filter(
+    const storeReleaseSetupNodes = getSteps(storeReleaseWorkflow, 'build-msix').filter(
         (step) => typeof step.uses === 'string' && step.uses.startsWith('actions/setup-node@')
     )
     if (
@@ -120,7 +120,7 @@ function validateConfigurations(configurations) {
         storeReleaseSetupNodes[0]?.with?.['node-version'] != null
     ) {
         errors.push(
-            '.github/workflows/store-release.yml: setup-node must use only node-version-file: package.json'
+            '.github/workflows/store-release.yml: build-msix setup-node must use only node-version-file: package.json'
         )
     }
 

@@ -8,123 +8,147 @@ function Get-RequiredValue([string]$Name) {
     return $value
 }
 
-function Get-DirectElement([System.Xml.XmlElement]$Parent, [string]$Name) {
-    $matches = @($Parent.SelectNodes("./*[local-name()='$Name']"))
-    if ($matches.Count -ne 1) {
-        throw "The MSIX conversion template must contain exactly one $Name element."
-    }
-    return $matches[0]
+function Escape-Xml([string]$Value) {
+    return [System.Security.SecurityElement]::Escape($Value)
 }
 
-$workDir = Get-RequiredValue 'MSIX_WORK_DIR'
-$sourceMsi = Get-RequiredValue 'MSIX_SOURCE_MSI'
-$outputFile = Get-RequiredValue 'MSIX_OUTPUT_FILE'
-$templateBase64 = Get-RequiredValue 'MSIX_CONVERSION_TEMPLATE_BASE64'
+function Get-MakeAppxPath {
+    $command = Get-Command 'MakeAppx.exe' -ErrorAction SilentlyContinue
+    if ($null -ne $command) {
+        return $command.Source
+    }
+
+    $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+    $sdkRoot = Join-Path $programFilesX86 'Windows Kits\10\bin'
+    $sdkVersions = @(Get-ChildItem -LiteralPath $sdkRoot -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' } |
+        Sort-Object { [version]$_.Name } -Descending)
+    foreach ($sdkVersion in $sdkVersions) {
+        $candidate = Join-Path $sdkVersion.FullName 'x64\MakeAppx.exe'
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+            return $candidate
+        }
+    }
+    throw 'Windows SDK MakeAppx.exe was not found on the GitHub-hosted runner.'
+}
+
+$workspace = Get-RequiredValue 'GITHUB_WORKSPACE'
+$runnerTemp = [IO.Path]::GetFullPath((Get-RequiredValue 'RUNNER_TEMP')).TrimEnd('\') + '\'
+$workDir = [IO.Path]::GetFullPath((Get-RequiredValue 'MSIX_WORK_DIR'))
+if (-not $workDir.StartsWith($runnerTemp, [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'MSIX_WORK_DIR must be inside RUNNER_TEMP.'
+}
+
+$binaryDirectory = Get-RequiredValue 'MSIX_BINARY_DIR'
 $packageVersion = Get-RequiredValue 'MSIX_PACKAGE_VERSION'
 $expectedName = Get-RequiredValue 'MSIX_PACKAGE_NAME'
 $expectedPublisher = Get-RequiredValue 'MSIX_PUBLISHER'
+$publisherDisplayName = Get-RequiredValue 'MSIX_PUBLISHER_DISPLAY_NAME'
+$applicationId = Get-RequiredValue 'MSIX_APPLICATION_ID'
 $expectedArchitecture = Get-RequiredValue 'MSIX_PACKAGE_ARCHITECTURE'
 
-if (-not (Test-Path -LiteralPath $sourceMsi -PathType Leaf)) {
-    throw "Release MSI was not downloaded: $sourceMsi"
-}
-if ($workDir -notlike 'C:\msix-work\*') {
-    throw 'MSIX_WORK_DIR must be under C:\msix-work to keep packaging paths predictable.'
-}
 if ($packageVersion -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') {
     throw 'MSIX_PACKAGE_VERSION must be a four-part numeric version.'
 }
-if ($expectedArchitecture -notin @('x86', 'x64', 'arm64', 'neutral')) {
-    throw 'MSIX_PACKAGE_ARCHITECTURE must be x86, x64, arm64, or neutral.'
+if ($expectedArchitecture -cne 'x64') {
+    throw 'This workflow currently supports only the x64 Store package architecture.'
+}
+if ($applicationId -notmatch '^[A-Za-z0-9._-]{1,64}$') {
+    throw 'MSIX_APPLICATION_ID must match the existing package Application Id and use only letters, digits, dot, underscore, or hyphen.'
+}
+if (-not (Test-Path -LiteralPath $binaryDirectory -PathType Container)) {
+    throw "Tauri release binary directory does not exist: $binaryDirectory"
 }
 
-New-Item -ItemType Directory -Path $workDir -Force | Out-Null
-$templatePath = Join-Path $workDir 'conversion-template.xml'
+$tauriConfigPath = Join-Path $workspace 'src-tauri\tauri.conf.json'
+$tauriConfig = [IO.File]::ReadAllText($tauriConfigPath) | ConvertFrom-Json
+$binaryName = $tauriConfig.mainBinaryName
+if ([string]::IsNullOrWhiteSpace($binaryName)) {
+    $binaryName = $tauriConfig.productName
+}
+if ([string]::IsNullOrWhiteSpace($binaryName) -or $binaryName -match '[\\/:*?"<>|]') {
+    throw 'Tauri mainBinaryName must be a valid Windows file name.'
+}
+$executableName = if ($binaryName.EndsWith('.exe', [StringComparison]::OrdinalIgnoreCase)) {
+    $binaryName
+} else {
+    "$binaryName.exe"
+}
+
+$executables = @(Get-ChildItem -LiteralPath $binaryDirectory -File -Filter '*.exe')
+if ($executables.Count -ne 1) {
+    throw "Expected exactly one Tauri release executable in $binaryDirectory (found $($executables.Count))."
+}
+
+$packageRoot = Join-Path $workDir 'package'
+$outputFile = Join-Path $workDir 'AuroraFlash.msix'
 $unpackPath = Join-Path $workDir 'unpacked'
+New-Item -ItemType Directory -Path $packageRoot -Force | Out-Null
+Copy-Item -LiteralPath $executables[0].FullName -Destination (Join-Path $packageRoot $executableName)
 
-try {
-    $templateBytes = [Convert]::FromBase64String($templateBase64)
-    $templateText = [System.Text.Encoding]::UTF8.GetString($templateBytes)
-} catch {
-    throw 'MSIX_CONVERSION_TEMPLATE_BASE64 is not valid base64-encoded UTF-8 XML.'
-}
-
-$template = [System.Xml.XmlDocument]::new()
-$template.PreserveWhitespace = $false
-try {
-    $template.LoadXml($templateText)
-} catch {
-    throw 'MSIX conversion template is not valid XML.'
-}
-if ($template.DocumentElement.LocalName -ne 'MsixPackagingToolTemplate') {
-    throw 'MSIX conversion template has an unexpected root element.'
-}
-
-$root = $template.DocumentElement
-$installer = Get-DirectElement $root 'Installer'
-$saveLocation = Get-DirectElement $root 'SaveLocation'
-$templateOutputPath = Join-Path $workDir 'updated-conversion-template.xml'
-$packageInformation = Get-DirectElement $root 'PackageInformation'
-$settings = @($root.SelectNodes("./*[local-name()='Settings']"))
-$virtualMachines = @($root.SelectNodes("./*[local-name()='VirtualMachine']"))
-$remoteMachines = @($root.SelectNodes("./*[local-name()='RemoteMachine']"))
-if ($settings.Count -gt 1 -or $virtualMachines.Count -gt 1 -or $remoteMachines.Count -gt 1 -or ($virtualMachines.Count -gt 0 -and $remoteMachines.Count -gt 0)) {
-    throw 'The conversion template contains duplicate or conflicting settings or conversion machines.'
-}
-
-if ($packageInformation.GetAttribute('PackageName') -cne $expectedName) {
-    throw 'Template PackageName does not match MSIX_PACKAGE_NAME.'
-}
-if ($packageInformation.GetAttribute('PublisherName') -cne $expectedPublisher) {
-    throw 'Template PublisherName does not match MSIX_PUBLISHER.'
-}
-
-$installer.SetAttribute('Path', $sourceMsi)
-$saveLocation.SetAttribute('PackagePath', $outputFile)
-if ($saveLocation.HasAttribute('TemplatePath')) {
-    $saveLocation.SetAttribute('TemplatePath', $templateOutputPath)
-}
-$packageInformation.SetAttribute('Version', $packageVersion)
-if ($settings.Count -eq 1) {
-    $settings[0].SetAttribute('AllowPromptForPassword', 'false')
-    $settings[0].SetAttribute('EnforceMicrosoftStoreVersioningRequirements', 'true')
-}
-[System.IO.File]::WriteAllText($templatePath, $template.OuterXml, [System.Text.UTF8Encoding]::new($false))
-
-$mpt = Get-Command 'MsixPackagingTool.exe' -ErrorAction Stop
-$mptArguments = @('create-package', '--template', $templatePath, '-v')
-if (-not [string]::IsNullOrWhiteSpace($env:MSIX_CONVERSION_MACHINE_PASSWORD)) {
-    if ($virtualMachines.Count -eq 1) {
-        $mptArguments += @('--virtualMachinePassword', $env:MSIX_CONVERSION_MACHINE_PASSWORD)
-    } elseif ($remoteMachines.Count -eq 1) {
-        $mptArguments += @('--machinePassword', $env:MSIX_CONVERSION_MACHINE_PASSWORD)
-    } else {
-        throw 'MSIX_CONVERSION_MACHINE_PASSWORD was set, but the template does not specify a VM or remote machine.'
+$assetSource = Join-Path $workspace 'src-tauri\icons'
+$assetsPath = Join-Path $packageRoot 'Assets'
+New-Item -ItemType Directory -Path $assetsPath -Force | Out-Null
+foreach ($assetName in @('Square150x150Logo.png', 'Square44x44Logo.png', 'StoreLogo.png')) {
+    $sourceAsset = Join-Path $assetSource $assetName
+    if (-not (Test-Path -LiteralPath $sourceAsset -PathType Leaf)) {
+        throw "Required MSIX logo is missing: $sourceAsset"
     }
+    Copy-Item -LiteralPath $sourceAsset -Destination (Join-Path $assetsPath $assetName)
 }
-& $mpt.Source @mptArguments
+
+$manifestText = @"
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap rescap">
+  <Identity Name="$(Escape-Xml $expectedName)" Publisher="$(Escape-Xml $expectedPublisher)" Version="$(Escape-Xml $packageVersion)" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>Aurora Flash</DisplayName>
+    <PublisherDisplayName>$(Escape-Xml $publisherDisplayName)</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="ja-JP" />
+  </Resources>
+  <Applications>
+    <Application Id="$(Escape-Xml $applicationId)" Executable="$(Escape-Xml $executableName)" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Aurora Flash" Description="フラッシュ暗算。連続で表示される数字を計算するゲームです。" BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
+    </Application>
+  </Applications>
+  <Capabilities>
+    <uap:Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
+"@
+$manifestPath = Join-Path $packageRoot 'AppxManifest.xml'
+[IO.File]::WriteAllText($manifestPath, $manifestText, [Text.UTF8Encoding]::new($false))
+
+$makeAppxPath = Get-MakeAppxPath
+& $makeAppxPath pack /d $packageRoot /p $outputFile /o
 if ($LASTEXITCODE -ne 0) {
-    throw "MSIX Packaging Tool conversion failed with exit code $LASTEXITCODE."
+    throw "Windows SDK MakeAppx failed to package the MSIX (exit code $LASTEXITCODE)."
 }
 if (-not (Test-Path -LiteralPath $outputFile -PathType Leaf)) {
-    throw 'MSIX Packaging Tool completed without producing the expected MSIX file.'
+    throw 'MakeAppx completed without producing the expected MSIX file.'
 }
 
-$makeAppx = Get-Command 'MakeAppx.exe' -ErrorAction Stop
 if (Test-Path -LiteralPath $unpackPath) {
     Remove-Item -LiteralPath $unpackPath -Recurse -Force
 }
-& $makeAppx.Source unpack /p $outputFile /d $unpackPath
+& $makeAppxPath unpack /p $outputFile /d $unpackPath
 if ($LASTEXITCODE -ne 0) {
-    throw "Windows SDK MakeAppx could not unpack the generated MSIX (exit code $LASTEXITCODE)."
+    throw "Windows SDK MakeAppx could not validate the generated MSIX (exit code $LASTEXITCODE)."
 }
 
-$manifestPath = Join-Path $unpackPath 'AppxManifest.xml'
-if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
+$verifiedManifestPath = Join-Path $unpackPath 'AppxManifest.xml'
+if (-not (Test-Path -LiteralPath $verifiedManifestPath -PathType Leaf)) {
     throw 'Generated MSIX does not contain AppxManifest.xml.'
 }
 $manifest = [System.Xml.XmlDocument]::new()
-$manifest.Load($manifestPath)
+$manifest.Load($verifiedManifestPath)
 $identity = $manifest.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Identity']")
 if ($null -eq $identity) {
     throw 'Generated MSIX manifest does not contain a Package Identity.'
@@ -141,5 +165,22 @@ if ($identity.GetAttribute('Version') -cne $packageVersion) {
 if ($identity.GetAttribute('ProcessorArchitecture') -cne $expectedArchitecture) {
     throw 'Generated MSIX architecture does not match MSIX_PACKAGE_ARCHITECTURE.'
 }
+$application = $manifest.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Applications']/*[local-name()='Application']")
+if ($null -eq $application -or $application.GetAttribute('Id') -cne $applicationId) {
+    throw 'Generated MSIX application ID does not match MSIX_APPLICATION_ID.'
+}
+if ($application.GetAttribute('Executable') -cne $executableName) {
+    throw 'Generated MSIX executable does not match the staged Tauri executable.'
+}
+if (-not (Test-Path -LiteralPath (Join-Path $unpackPath $executableName) -PathType Leaf)) {
+    throw 'Generated MSIX does not contain the executable referenced by its manifest.'
+}
+foreach ($assetName in @('Square150x150Logo.png', 'Square44x44Logo.png', 'StoreLogo.png')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $unpackPath "Assets\$assetName") -PathType Leaf)) {
+        throw "Generated MSIX does not contain the required logo: $assetName"
+    }
+}
 
-Write-Host "Validated MSIX identity and version $packageVersion ($expectedArchitecture)."
+$outputPath = Get-RequiredValue 'GITHUB_OUTPUT'
+[IO.File]::AppendAllText($outputPath, "package_version=$packageVersion`n", [Text.UTF8Encoding]::new($false))
+Write-Host "Validated MSIX identity, application ID, and version $packageVersion (x64)."

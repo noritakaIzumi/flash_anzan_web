@@ -112,9 +112,9 @@ winget install --exact --id Microsoft.VisualStudio.2022.BuildTools --override "-
 
 インストールオプションの詳細は [Microsoft の公式ドキュメント](https://learn.microsoft.com/en-us/visualstudio/install/use-command-line-parameters-to-install-visual-studio?view=vs-2022) を参照してください。
 
-### MSIX Packaging Tool のインストール（MSIX 形式で配布する場合）
+### MSIX Packaging Tool のインストール（手動で MSI を変換する場合）
 
-ビルドしたデスクトップアプリのインストーラーを MSIX 形式に変換する場合は、MSIX Packaging Tool をインストールします。Windows 10 バージョン 1809 以降（Windows 11 を含む）と、ツールを実行するための管理者権限が必要です。
+このツールは手動で MSI を変換するときに使います。Microsoft Store 用 GitHub Actions は Tauri 実行ファイルから MSIX を直接作るため、MSIX Packaging Tool は使いません。Windows 10 バージョン 1809 以降（Windows 11 を含む）と、ツールを実行するための管理者権限が必要です。
 
 1. PowerShell で次のコマンドを実行します。
 
@@ -140,59 +140,62 @@ GitHub Actions のリリース設定は [release.yml](.github/workflows/release.
 
 ## Microsoft Store への更新申請
 
-[release.yml](.github/workflows/release.yml) は `main` への push で Windows 用 MSI を含む GitHub Release の下書きを作ります。下書きを公開すると [store-release.yml](.github/workflows/store-release.yml) が起動し、リリースの MSI を既存の MSIX Packaging Tool 変換テンプレートで MSIX 化し、パッケージ ID・発行者・版・アーキテクチャを検証します。申請は初期状態では無効です。変換結果を確認してから有効にしてください。
+[release.yml](.github/workflows/release.yml) は `main` への push で MSI を含む GitHub Release の下書きを作ります。下書きを公開すると [store-release.yml](.github/workflows/store-release.yml) が起動し、公開 Release のタグのソースから Tauri の x64 実行ファイルをビルドし、MSIX を直接作成します。Release に添付した MSI や MSIX Packaging Tool は使いません。申請は初期状態では無効です。
 
-### Windows ランナー
+MSIX 作成には GitHub-hosted Windows の Windows SDK `MakeAppx.exe` を使い、MSIX の ID・発行者・Application ID・版・x64 アーキテクチャを検証します。Store 申請ジョブは別の新しい Windows VM で実行し、生成した MSIX だけを受け取ります。申請ジョブでは Release ソースやそのスクリプトを checkout・実行しません。
 
-MSIX Packaging Tool の自動変換には、管理者権限で実行できる Windows の自己ホスト GitHub Actions ランナーが必要です。GitHub ホストランナーに変換環境を期待せず、MSIX Packaging Tool と Windows SDK の `MakeAppx.exe` が利用できる専用ランナーを用意し、`self-hosted`、`Windows`、`msix-packaging-tool` のラベルを付けてください。変換テンプレートが VM またはリモート変換機を指定する場合は、その環境をランナーから利用できるようにします。既定のローカル変換を使う場合は、前回の MSI の状態が混入しないよう、変換ごとに初期状態へ戻せる専用ランナーを使ってください。ランナーから `MsixPackagingTool.exe` と `MakeAppx.exe` を PATH で呼び出せることも確認します。
+### WebView2 の注意
 
-MSIX Packaging Tool で Tauri MSI を変換し、Partner Center の既存パッケージと同じ ID・発行者を含む変換テンプレートを用意します。テンプレートに記録されたインストーラーのパス、出力先、版は workflow が実行時に置き換えます。テンプレートは設定値やマシン情報を含む可能性があるため、リポジトリには追加せず、UTF-8 の XML ファイルを Base64 化して `microsoft-store` Environment の Secret `MSIX_CONVERSION_TEMPLATE_BASE64` に登録してください。
-
-```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes('.\ConversionTemplate.xml'))
-```
-
-このコマンドの出力をチャットやログに貼らず、GitHub の `microsoft-store` Environment Secret の値として直接登録してください。テンプレートで VM またはリモート変換機のパスワードが必要な場合だけ、同じ Environment に `MSIX_CONVERSION_MACHINE_PASSWORD` Secret も登録します。
+この方式では Tauri の実行ファイルのみを MSIX に含め、WebView2 Runtime のセットアッププログラムは含めません。`tauri.conf.json` の `embedBootstrapper` は MSI 用の設定であり、この MSIX では実行されません。Windows 11 には Evergreen WebView2 Runtime が含まれますが、Windows 10 では未導入の端末があります。対象とする Windows バージョンのクリーンな端末で、Runtime がない場合のインストール・起動も確認してください。必要な Runtime の配布方法が確定するまでは Store 申請を有効にしないでください。
 
 ### GitHub の設定
 
-Store 用 workflow を初めて実行する前に、リポジトリの **Settings → Environments → New environment** で `microsoft-store` Environment を作成し、保護ルールを設定してください。Environment が存在しないまま workflow を実行すると、GitHub が保護ルールなしで自動作成する場合があります。
+初回実行前に、リポジトリの **Settings → Environments** で次の Environment を作成し、それぞれ **Required reviewers** を設定してください。Environment を作成せず実行すると、GitHub が保護ルールなしで自動作成する場合があります。
 
-**Required reviewers** に自分の GitHub アカウントを追加します。Release を公開した本人が承認する運用では **Prevent self-review** を有効にしないでください。また、承認待ちを管理者が迂回できないよう **Allow administrators to bypass configured protection rules** を無効にしてください。設定を保存してから Release を公開すると、`store-release.yml` の `submit` ジョブは承認されるまで開始されず、Windows ランナーの利用、MSIX 変換、Store 申請は実行されません。GitHub のプランやリポジトリの公開範囲によって Environment の保護ルールを利用できない場合は、この承認ゲートが有効にならないため、先に利用可能性を確認してください。
+| Environment             | 保護対象                                               |
+| ----------------------- | ------------------------------------------------------ |
+| `microsoft-store-build` | Release タグのコード checkout、Tauri ビルド、MSIX 作成 |
+| `microsoft-store`       | Store 認証情報の使用と Microsoft Store への申請        |
 
-Store 用の認証情報と変換テンプレートは、リポジトリの **Settings → Environments → microsoft-store → Environment secrets** に登録します。Environment Secret は承認ゲートを通過した `submit` ジョブで利用されます。ストア製品 ID、パッケージ ID、発行者、アーキテクチャは Partner Center の公開済みパッケージと照合してください。
+両方の Environment に自分の GitHub アカウントを **Required reviewers** として追加します。自分で Release を公開して承認する場合は **Prevent self-review** を有効にしないでください。管理者が承認を迂回できないよう **Allow administrators to bypass configured protection rules** は無効にします。各承認ルールを保存してから Release を公開してください。GitHub のプランや公開範囲によって Required reviewers を利用できない場合、この承認ゲートは機能しません。
 
-次の Variable は **Settings → Secrets and variables → Actions → Variables** にリポジトリ Variable として登録します。特に `MSSTORE_PRODUCT_ID` は workflow の `concurrency` グループの決定にも使うため、Environment Variable ではなくリポジトリ Variable にしてください。
+`microsoft-store-build` は承認後に公開タグのソースをビルドしますが、Secret は使いません。`microsoft-store` の承認後に別の Windows VM で Store CLI を実行します。`MSSTORE_SUBMISSION_ENABLED` が `false` または未設定の場合もビルドと MSIX 成果物の保存は行われ、申請ジョブだけがスキップされます。
 
-| 名前                         | 値                                                                  |
-| ---------------------------- | ------------------------------------------------------------------- |
-| `MSSTORE_PRODUCT_ID`         | `Aurora Flash` の Partner Center 製品 ID                            |
-| `MSIX_PACKAGE_NAME`          | 既存 MSIX の Identity Name                                          |
-| `MSIX_PUBLISHER`             | 既存 MSIX の Identity Publisher                                     |
-| `MSIX_PACKAGE_ARCHITECTURE`  | 既存パッケージの `x86`、`x64`、`arm64` または `neutral`             |
-| `MSIX_BASE_VERSION`          | 現在 Store に公開済みの 4 桁パッケージ版。確認済みの値は `0.42.1.0` |
-| `MSSTORE_SUBMISSION_ENABLED` | 最初は `false` または未設定。MSIX を確認した後にのみ `true`         |
+以下は **Settings → Secrets and variables → Actions → Variables** にリポジトリ Variable として登録します。特に `MSSTORE_PRODUCT_ID` は workflow の `concurrency` グループにも使うため、Environment Variable ではなくリポジトリ Variable にしてください。既存の MSIX または Partner Center の製品 ID 情報を確認し、値を推測しないでください。
+
+| 名前                          | 値                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| `MSSTORE_PRODUCT_ID`          | `Aurora Flash` の Partner Center Store ID                                      |
+| `MSIX_PACKAGE_NAME`           | 既存 MSIX の `<Identity Name>`                                                 |
+| `MSIX_PUBLISHER`              | 既存 MSIX の `<Identity Publisher>`（`CN=...` を含む値）                       |
+| `MSIX_PUBLISHER_DISPLAY_NAME` | 既存 MSIX の `<PublisherDisplayName>`                                          |
+| `MSIX_APPLICATION_ID`         | 既存 MSIX の `<Application Id>`                                                |
+| `MSIX_PACKAGE_ARCHITECTURE`   | 現在は `x64` のみ対応。既存パッケージが x64 以外ならこの workflow は使えません |
+| `MSIX_BASE_VERSION`           | Store で公開済みの 4 桁パッケージ版。現在確認済みの値は `0.42.1.0`             |
+| `MSSTORE_SUBMISSION_ENABLED`  | 最初は `false` または未設定。更新試験後にだけ `true`                           |
 
 `microsoft-store` Environment の **Environment secrets** に次を登録します。
 
-| 名前                               | 値                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------- |
-| `AZURE_AD_TENANT_ID`               | Partner Center と関連付けた Entra テナント ID                       |
-| `AZURE_AD_APPLICATION_CLIENT_ID`   | Partner Center で Manager 権限を付与したアプリ登録のクライアント ID |
-| `AZURE_AD_APPLICATION_SECRET`      | 上記アプリ登録のクライアントシークレット                            |
-| `SELLER_ID`                        | Partner Center の Seller ID                                         |
-| `MSIX_CONVERSION_TEMPLATE_BASE64`  | 上記 MSIX Packaging Tool 変換テンプレートの Base64 値               |
-| `MSIX_CONVERSION_MACHINE_PASSWORD` | 変換テンプレートの VM またはリモート変換機が要求する場合のみ設定    |
+| 名前                             | 値                                                                  |
+| -------------------------------- | ------------------------------------------------------------------- |
+| `AZURE_AD_TENANT_ID`             | Partner Center と関連付けた Entra テナント ID                       |
+| `AZURE_AD_APPLICATION_CLIENT_ID` | Partner Center で Manager 権限を付与したアプリ登録のクライアント ID |
+| `AZURE_AD_APPLICATION_SECRET`    | 上記アプリ登録のクライアントシークレット                            |
+| `SELLER_ID`                      | Partner Center の Seller ID                                         |
 
-同名の Repository Secret は削除し、このリポジトリで利用可能な同名の Organization Secret は本リポジトリへのアクセスを解除してください。Environment Secret が設定されていればそちらが優先されますが、未登録や名前違いの場合にリポジトリまたは組織レベルの Secret が使われることを防げます。GitHub に登録済みの Secret 値は再表示できないため、元の値を用意して Environment Secret として登録し直してください。
+同名の Repository Secret は削除し、同名の Organization Secret もこのリポジトリで利用できないようにしてください。Environment Secret が設定されていない場合に、古い Repository / Organization Secret が選ばれることを防ぎます。
+
+以前の MSIX Packaging Tool 用 `MSIX_CONVERSION_TEMPLATE_BASE64` と `MSIX_CONVERSION_MACHINE_PASSWORD` は使わなくなりました。不要なら `microsoft-store` Environment から削除してください。GitHub に登録済みの Secret 値は再表示できません。
 
 Partner Center のアプリは既に公開済みの無料アプリである必要があります。Entra アプリ登録には Microsoft の手順に従って Partner Center の `Manager` 権限を割り当てます。Secret の値はチャットや workflow ログに出さないでください。
 
 ### 動作と安全確認
 
-1. まず `MSSTORE_SUBMISSION_ENABLED` を `false` のまま、GitHub Release の下書きを公開します。workflow は MSI を MSIX 化し、Windows SDK で開けることを確認してから `store-msix-<tag>` 成果物を 7 日間保存します。初回の公開リリースは GitHub 上で公開されますが、Store には申請されません。
-2. 成果物の MSIX を確認し、既存 MSIX からの更新としてインストール・起動・保存データの互換性を検証します。workflow はパッケージ ID 等の一致を検証しますが、実機でのアプリ動作やデータ移行までは検証しません。
-3. Partner Center に別の編集中・審査中の申請がないことを確認してから `MSSTORE_SUBMISSION_ENABLED` を `true` にし、該当する workflow run を再実行します。申請前にも CLI の状態確認を行い、保留中または判定不能なら停止します。
-4. 審査が完了し Store で公開された後、`MSIX_BASE_VERSION` を公開版（例：`0.43.1.0`）へ更新します。次の Release タグ `v0.44.0` は `0.44.0.0` として扱われ、現在の baseline より大きい場合のみ進みます。
+1. MSIX Packaging Tool の Package editor で既存 MSIX を確認し、Identity の `Name`、`Publisher`、`ProcessorArchitecture`、`Version`、`Application` の `Id` と `Properties` の `PublisherDisplayName` を Variables に登録します。アプリケーション ID は Identity Name から推測せず、既存の `<Application Id>` を使ってください。
+2. `MSSTORE_SUBMISSION_ENABLED` を `false` のまま、正式な GitHub Release の下書きを公開します。`microsoft-store-build` を承認するとタグのソースから MSIX を作り、MakeAppx で再度展開して Identity 等を検査した後、`store-msix-<tag>` 成果物を 7 日間保存します。`microsoft-store` の申請ジョブはスキップされます。
+3. 成果物を確認し、Package identity、アプリの起動、既存版からの更新、設定・保存データの移行を試験します。MakeAppx が作る MSIX は未署名です。ローカル試験では既存 Identity の Publisher に一致する開発用証明書で別コピーを署名・信頼し、Store 提出用の成果物は変更しないでください。
+4. MSIX Packaging Tool で変換した既存パッケージから直接生成 MSIX への初回更新では、ファイル配置やユーザーデータの扱いが異なる可能性があります。WebView2 Runtime がない Windows 10 端末でも動作するか確認し、Runtime の配布方針が決まるまでは申請を有効にしないでください。
+5. Partner Center に編集中・審査中の申請がないことを確認してから `MSSTORE_SUBMISSION_ENABLED` を `true` にします。次の正式 Release 公開後は `microsoft-store` の承認を行うと、workflow が CLI で状態を確認してから提出します。保留中または状態を確認できない場合は提出を停止します。
+6. Store で新バージョンが公開された後、`MSIX_BASE_VERSION` を公開済みの値（例：`0.43.1.0`）に更新します。次の Release タグ `v0.44.0` は `0.44.0.0` として扱い、baseline より大きい場合だけ進みます。
 
 `msstore publish` は Partner Center の既存申請下書きを作り直します。この workflow は状態を確認できない場合も停止しますが、Partner Center を同時に人が編集する競合までは防げません。審査中・編集中の申請がある間は実行しないでください。提出後も Microsoft の審査があり、GitHub Release の公開と Store での公開は同時ではありません。

@@ -46,33 +46,7 @@ function validateRelease(release, baselineVersion, applicationVersion) {
         throw new Error(`Store package version ${releaseVersion.join('.')} must be greater than ${baseline.join('.')}`)
     }
 
-    const msiAssets = Array.isArray(release.assets)
-        ? release.assets.filter(
-              (asset) => typeof asset?.name === 'string' && asset.name.toLowerCase().endsWith('.msi')
-          )
-        : []
-    if (msiAssets.length !== 1) {
-        throw new Error(`Expected exactly one MSI asset in the published release (found ${msiAssets.length})`)
-    }
-
-    const [msiAsset] = msiAssets
-    if (
-        !Number.isSafeInteger(msiAsset.id) ||
-        msiAsset.id <= 0 ||
-        !Number.isSafeInteger(msiAsset.size) ||
-        msiAsset.size <= 0
-    ) {
-        throw new Error('The release MSI asset is missing a valid ID or size')
-    }
-    if (msiAsset.state !== 'uploaded') {
-        throw new Error('The release MSI asset has not finished uploading')
-    }
-
-    return {
-        packageVersion: releaseVersion.join('.'),
-        msiAssetId: msiAsset.id,
-        msiAssetSize: msiAsset.size,
-    }
+    return { packageVersion: releaseVersion.join('.') }
 }
 
 function main() {
@@ -85,10 +59,7 @@ function main() {
     const event = JSON.parse(fs.readFileSync(eventPath, 'utf8'))
     const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'))
     const result = validateRelease(event.release, process.env.MSIX_BASE_VERSION, packageJson.version)
-    fs.appendFileSync(
-        outputPath,
-        `package_version=${result.packageVersion}\nmsi_asset_id=${result.msiAssetId}\nmsi_asset_size=${result.msiAssetSize}\n`
-    )
+    fs.appendFileSync(outputPath, `package_version=${result.packageVersion}\n`)
     console.log(`Validated release ${event.release.tag_name}; MSIX package version ${result.packageVersion}.`)
 }
 
