@@ -19,6 +19,7 @@ export default [
                         'playwright.config.ts',
                         'tests/e2e/flash-addition.spec.ts',
                         'tests/e2e/flash-sound.spec.ts',
+                        'tests/e2e/flash-sprite.spec.ts',
                     ],
                 },
             },
@@ -32,6 +33,12 @@ export default [
         files: ['tools/eslintFix.ts'],
         rules: {
             'no-console': 'off',
+        },
+    },
+    {
+        files: ['src/js/lib/howler2OptionOgg.ts', 'src/js/lib/howler2OptionWav.ts'],
+        rules: {
+            '@typescript-eslint/no-magic-numbers': 'off',
         },
     },
     eslintConfigPrettier,

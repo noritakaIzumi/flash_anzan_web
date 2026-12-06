@@ -1,5 +1,13 @@
 # flash_anzan_web
 
+## 音声スプライトの生成
+
+音声スプライトを再生成する場合は、FFmpeg をインストールし、`ffmpeg` コマンドを PATH に追加してください。入力音声は `src/sounds` に置き、次のコマンドで Ogg/WAV のスプライトと Howler の再生設定を生成します。
+
+```powershell
+npm run build:sound
+```
+
 ## E2E テスト（Playwright）
 
 初回は依存パッケージと Chromium をインストールします。

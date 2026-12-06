@@ -20,12 +20,10 @@
         "@commitlint/cli": "^20.0.0",
         "@playwright/test": "^1.65.2",
         "@tauri-apps/cli": "^2.13.0",
-        "@types/audiosprite": "^0.7.0",
         "@types/bootstrap": "^5.2.6",
         "@types/howler": "^2.2.8",
         "@types/jsdom": "^21.1.2",
         "@types/markdown-it": "^14.2.0",
-        "audiosprite": "^0.7.2",
         "eslint": "^10.0.0",
         "eslint-config-love": "^158.0.0",
         "eslint-config-prettier": "^10.1.9",
@@ -36,14 +34,6 @@
         "sass": "^1.67.0",
         "ts-node": "^10.9.1",
         "typescript": "^5.2.2"
-    },
-    "overrides": {
-        "audiosprite": {
-            "optimist": {
-                "minimist": "1.2.8"
-            },
-            "underscore": "1.13.8"
-        }
     },
     "scripts": {
         "start": "vite",
