@@ -14,15 +14,21 @@ const configurationPaths = [
     '.github/workflows/e2e.yml',
     '.github/workflows/release.yml',
     '.github/workflows/node-version.yml',
+    'src-tauri/Cargo.toml',
+    'src-tauri/Cargo.lock',
 ]
 
 function makeValidConfigurations(expectedVersion = '24.11.1') {
     return {
         'package.json': JSON.stringify({
+            version: '0.43.0',
             engines: { node: expectedVersion },
             volta: { node: expectedVersion },
         }),
-        'npm-shrinkwrap.json': JSON.stringify({ packages: { '': { engines: { node: expectedVersion } } } }),
+        'npm-shrinkwrap.json': JSON.stringify({
+            version: '0.43.0',
+            packages: { '': { version: '0.43.0', engines: { node: expectedVersion } } },
+        }),
         'amplify.yml': stringify({
             version: 1,
             frontend: {
@@ -55,6 +61,8 @@ function makeValidConfigurations(expectedVersion = '24.11.1') {
                 },
             },
         }),
+        'src-tauri/Cargo.toml': `[package]\nname = "aurora-flash"\nversion = "0.43.0"\n\n[dependencies]\nserde = "1.0"\n`,
+        'src-tauri/Cargo.lock': `[[package]]\nname = "aurora-flash"\nversion = "0.43.0"\n\n[[package]]\nname = "serde"\nversion = "1.0.0"\n`,
     }
 }
 
@@ -196,7 +204,10 @@ test('pre-commit rejects a staged mismatch and accepts matching settings', () =>
     try {
         const configurations = makeValidConfigurations()
         const packageJson = parseJsonConfiguration(configurations, 'package.json')
-        packageJson.scripts = { 'check:node-version': 'node scripts/check-node-version.cjs' }
+        packageJson.scripts = {
+            'check:node-version': 'node scripts/check-node-version.cjs',
+            'check:app-version': 'node scripts/check-app-version.cjs',
+        }
         packageJson['lint-staged'] = { '*.txt': 'prettier --write' }
         configurations['package.json'] = JSON.stringify(packageJson)
         for (const [fileName, content] of Object.entries(configurations)) {
@@ -206,6 +217,10 @@ test('pre-commit rejects a staged mismatch and accepts matching settings', () =>
         }
         fs.mkdirSync(path.join(repository, 'scripts'))
         fs.copyFileSync(checkerPath, path.join(repository, 'scripts', 'check-node-version.cjs'))
+        fs.copyFileSync(
+            path.join(projectRoot, 'scripts', 'check-app-version.cjs'),
+            path.join(repository, 'scripts', 'check-app-version.cjs')
+        )
         fs.mkdirSync(path.join(repository, '.husky', '_'), { recursive: true })
         fs.copyFileSync(path.join(projectRoot, '.husky', 'pre-commit'), path.join(repository, '.husky', 'pre-commit'))
         fs.copyFileSync(
@@ -217,7 +232,14 @@ test('pre-commit rejects a staged mismatch and accepts matching settings', () =>
         git('config', 'user.name', 'Node Version Test')
         git('config', 'user.email', 'node-version-test@example.com')
         git('config', 'core.hooksPath', '.husky')
-        git('add', '--', ...configurationPaths, 'scripts/check-node-version.cjs', '.husky/pre-commit')
+        git(
+            'add',
+            '--',
+            ...configurationPaths,
+            'scripts/check-node-version.cjs',
+            'scripts/check-app-version.cjs',
+            '.husky/pre-commit'
+        )
 
         const amplifyPath = path.join(repository, 'amplify.yml')
         fs.writeFileSync(amplifyPath, configurations['amplify.yml'].replace('nvm use 24.11.1', 'nvm use 24.11.0'))
