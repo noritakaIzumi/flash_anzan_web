@@ -1,0 +1,51 @@
+name: Pull request application version
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main version
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.event.pull_request.base.repo.full_name }}
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - name: Checkout pull request version
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: head/package.json
+          cache: npm
+          cache-dependency-path: head/npm-shrinkwrap.json
+
+      - name: Install dependencies
+        working-directory: head
+        run: npm ci
+
+      - name: Check pull request application version
+        working-directory: head
+        run: npm run check:pr-app-version -- --base ../base --head .
+
+      - name: Test pull request application version checker
+        working-directory: head
+        run: npm run test:pr-app-version

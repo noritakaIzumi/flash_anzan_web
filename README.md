@@ -1,5 +1,13 @@
 # flash_anzan_web
 
+## 音声スプライトの生成
+
+音声スプライトの生成には Docker が必要です。FFmpeg は Docker イメージ内で実行するため、開発者の PC にインストールする必要はありません。Docker Desktop などを起動し、入力音声を `src/sounds` に置いてから次のコマンドを実行すると、Ogg/WAV のスプライトと Howler の再生設定を生成します。初回実行時や Dockerfile の変更後は、生成用イメージがビルドされます。
+
+```powershell
+npm run build:sound
+```
+
 ## E2E テスト（Playwright）
 
 初回は依存パッケージと Chromium をインストールします。
@@ -22,10 +30,51 @@ HTML レポートは `npx playwright show-report` で開けます。
 
 プルリクエスト時には GitHub Actions で E2E テストを自動実行し、失敗時にはレポートと診断情報を成果物として保存します。
 
+## Node.js バージョン設定の確認
+
+コミット前に Husky がステージ済み設定を検査し、`package.json` の `engines.node` を基準に `volta.node`、`npm-shrinkwrap.json`、Amplify のバージョンと E2E・Release の GitHub Actions の参照設定が一致していることを確認します。`engines.node` は範囲指定ではなく正確なバージョンを指定してください。プルリクエスト時にも [node-version.yml](.github/workflows/node-version.yml) で同じ検査と検査スクリプトのテストを実行します。ローカルで手動実行する場合は `npm run check:node-version` と `npm run test:node-version` を使います。
+
+## アプリのバージョン更新
+
+アプリのバージョンを更新する場合は、プロジェクトのルートディレクトリで `update-version` スクリプトを実行します。Node.js/npm、Rust/Cargo に加えて、Bash と GNU の `grep -P`・`sed -i` が必要です。Windows では Git Bash または WSL など、これらのコマンドを利用できる環境で実行してください。
+
+```bash
+npm run update-version -- r
+```
+
+引数には更新する桁を指定します。
+
+- `M`：メジャーバージョンを上げ、マイナーとパッチを `0` にします。
+- `m`：マイナーバージョンを上げ、パッチを `0` にします。
+- `r`：パッチバージョンを上げます。
+
+スクリプトは `package.json` と Tauri の `Cargo.toml` を更新し、npm と Cargo のロックファイルを再生成します。再生成で依存パッケージのバージョンも変わる場合があるため、終了後にアプリバージョンの整合性を確認し、ロックファイルを含む差分を確認してください。
+
+```bash
+npm run check:app-version
+git diff --check
+git diff
+```
+
+スクリプトが途中で失敗した場合は、そのままコミットせず、どのファイルまで更新されたかを `git diff` で確認してください。整合性検査に失敗する場合や意図しない依存更新がある場合は、差分を確認して修正してから再度検査します。`main` 宛てのプルリクエストでは、[pr-app-version.yml](.github/workflows/pr-app-version.yml) が `package.json` のバージョンを `main` と比較し、同じ場合は失敗します。
+
+## コミットメッセージ
+
+Husky の `commit-msg` フックで Conventional Commits 形式を検証します。scope は省略できます。破壊的変更は `!` で表し、本文も記述できます。
+
+```text
+feat: 学習履歴を追加
+fix(audio)!: 再生設定を変更
+```
+
+自動生成された merge commit メッセージも検証対象となり、そのままでは拒否されます。
+
 ## AWS Amplify へのデプロイ
 
 Web サイトは AWS Amplify で公開しています。
-ビルド設定は [amplify.yml](amplify.yml) を参照してください。`npm ci` と `npm run build` を実行し、`dist` を公開対象にしています。
+ビルド設定は [amplify.yml](amplify.yml) を参照してください。Node.js は `nvm` で `24.11.1` に固定し、バージョンをログに出力してから依存関係をインストールします。E2E 用 GitHub Actions の `setup-node` は [package.json](package.json) の `volta.node` を優先して参照し、リリース用 GitHub Actions も Volta を使って同じ設定を使用します。バージョンを更新する場合は `engines.node` と `volta.node` を揃え、Amplify の `nvm` 指定も更新してください。Amazon Linux 2023 のビルドイメージで Chromium の実行依存をインストールし、`npm ci` の後に CI モード・1 ワーカーで Playwright E2E テストを実行します。テストが失敗するとビルドが停止するため、デプロイされません。テストが成功した場合に `npm run build` を実行し、`dist` を公開します。
+
+Playwright の HTML レポートと診断情報はビルド環境内の `playwright-report` と `test-results` に生成されますが、Amplify の公開成果物には含まれません。また、Playwright は Amplify の Cypress 専用テストレポート画面には表示されません。
 
 ## Windows でのデスクトップアプリのビルド
 

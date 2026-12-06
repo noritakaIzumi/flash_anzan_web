@@ -1,0 +1,9 @@
+FROM node:24.11.1-bookworm-slim
+
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+
+CMD ["node", "tools/combineSounds.ts"]

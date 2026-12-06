@@ -17,8 +17,10 @@ export default [
                     allowDefaultProject: [
                         'eslint.config.js',
                         'playwright.config.ts',
+                        'tools/buildSounds.js',
                         'tests/e2e/flash-addition.spec.ts',
                         'tests/e2e/flash-sound.spec.ts',
+                        'tests/e2e/flash-sprite.spec.ts',
                     ],
                 },
             },
@@ -29,9 +31,21 @@ export default [
         },
     },
     {
+        files: ['tools/buildSounds.js'],
+        rules: {
+            '@typescript-eslint/explicit-function-return-type': 'off',
+        },
+    },
+    {
         files: ['tools/eslintFix.ts'],
         rules: {
             'no-console': 'off',
+        },
+    },
+    {
+        files: ['src/js/lib/howler2OptionOgg.ts', 'src/js/lib/howler2OptionWav.ts'],
+        rules: {
+            '@typescript-eslint/no-magic-numbers': 'off',
         },
     },
     eslintConfigPrettier,
