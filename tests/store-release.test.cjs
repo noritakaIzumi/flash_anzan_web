@@ -136,3 +136,9 @@ test('builds the Store MSIX on GitHub-hosted Windows and submits it in an isolat
         true
     )
 })
+
+test('declares internetClient in the package capability namespace', () => {
+    const packageScript = fs.readFileSync(path.join(projectRoot, 'scripts', 'prepare-store-msix.ps1'), 'utf8')
+    assert.match(packageScript, /<Capability Name="internetClient" \/>/)
+    assert.doesNotMatch(packageScript, /<uap:Capability Name="internetClient" \/>/)
+})
