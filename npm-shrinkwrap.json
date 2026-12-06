@@ -1,12 +1,12 @@
 {
     "name": "aurora-flash",
-    "version": "0.43.2",
+    "version": "0.43.3",
     "lockfileVersion": 3,
     "requires": true,
     "packages": {
         "": {
             "name": "aurora-flash",
-            "version": "0.43.2",
+            "version": "0.43.3",
             "license": "MIT",
             "dependencies": {
                 "bootstrap": "^5.3.8",

@@ -118,7 +118,7 @@ $manifestText = @"
     </Application>
   </Applications>
   <Capabilities>
-    <uap:Capability Name="internetClient" />
+    <Capability Name="internetClient" />
     <rescap:Capability Name="runFullTrust" />
   </Capabilities>
 </Package>
