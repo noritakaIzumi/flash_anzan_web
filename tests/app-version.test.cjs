@@ -199,7 +199,7 @@ test('pre-commit rejects a staged application mismatch and accepts matching sett
         }),
         '.github/workflows/store-release.yml': stringify({
             jobs: {
-                submit: {
+                'build-msix': {
                     steps: [{ uses: 'actions/setup-node@v6', with: { 'node-version-file': 'package.json' } }],
                 },
             },
