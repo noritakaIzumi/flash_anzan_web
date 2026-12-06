@@ -19,7 +19,6 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      MSIX_WORK_DIR: ${{ runner.temp }}\store-msix-${{ github.run_id }}-${{ github.run_attempt }}
       MSIX_BASE_VERSION: ${{ vars.MSIX_BASE_VERSION }}
       MSIX_PACKAGE_NAME: ${{ vars.MSIX_PACKAGE_NAME }}
       MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
@@ -67,6 +66,7 @@ jobs:
         id: package
         shell: pwsh
         env:
+          MSIX_WORK_DIR: ${{ runner.temp }}\store-msix-${{ github.run_id }}-${{ github.run_attempt }}
           MSIX_PACKAGE_VERSION: ${{ steps.release.outputs.package_version }}
         run: .\scripts\prepare-store-msix.ps1
 
@@ -74,7 +74,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: store-msix-${{ github.event.release.tag_name }}
-          path: ${{ env.MSIX_WORK_DIR }}\AuroraFlash.msix
+          path: ${{ runner.temp }}\store-msix-${{ github.run_id }}-${{ github.run_attempt }}\AuroraFlash.msix
           if-no-files-found: error
           retention-days: 7
 

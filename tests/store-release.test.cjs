@@ -91,6 +91,17 @@ test('builds the Store MSIX on GitHub-hosted Windows and submits it in an isolat
     const submitJob = workflow.jobs.submit
     assert.equal(buildJob.environment, 'microsoft-store-build')
     assert.equal(buildJob['runs-on'], 'windows-latest')
+    assert.equal(buildJob.env.MSIX_WORK_DIR, undefined)
+    const packageStep = buildJob.steps.find((step) => step.name === 'Create and validate the MSIX package')
+    assert.equal(
+        packageStep.env.MSIX_WORK_DIR,
+        '${{ runner.temp }}\\store-msix-${{ github.run_id }}-${{ github.run_attempt }}'
+    )
+    const uploadStep = buildJob.steps.find((step) => step.uses?.startsWith('actions/upload-artifact@'))
+    assert.equal(
+        uploadStep.with.path,
+        '${{ runner.temp }}\\store-msix-${{ github.run_id }}-${{ github.run_attempt }}\\AuroraFlash.msix'
+    )
     assert.equal(
         buildJob.steps.some((step) => step.name === 'Build Tauri x64 executable'),
         true
