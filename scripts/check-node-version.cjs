@@ -9,6 +9,7 @@ const configurationFiles = [
     'amplify.yml',
     '.github/workflows/e2e.yml',
     '.github/workflows/release.yml',
+    '.github/workflows/store-release.yml',
     '.github/workflows/node-version.yml',
 ]
 const projectRoot = path.resolve(__dirname, '..')
@@ -40,6 +41,12 @@ function validateConfigurations(configurations) {
     const amplify = parseConfiguration(configurations, 'amplify.yml', YAML.parse, errors)
     const e2eWorkflow = parseConfiguration(configurations, '.github/workflows/e2e.yml', YAML.parse, errors)
     const releaseWorkflow = parseConfiguration(configurations, '.github/workflows/release.yml', YAML.parse, errors)
+    const storeReleaseWorkflow = parseConfiguration(
+        configurations,
+        '.github/workflows/store-release.yml',
+        YAML.parse,
+        errors
+    )
     const nodeVersionWorkflow = parseConfiguration(
         configurations,
         '.github/workflows/node-version.yml',
@@ -102,6 +109,19 @@ function validateConfigurations(configurations) {
     )
     if (!releaseUsesVolta || releaseUsesSetupNode) {
         errors.push('.github/workflows/release.yml: release job must set up Node.js with Volta, without setup-node')
+    }
+
+    const storeReleaseSetupNodes = getSteps(storeReleaseWorkflow, 'submit').filter(
+        (step) => typeof step.uses === 'string' && step.uses.startsWith('actions/setup-node@')
+    )
+    if (
+        storeReleaseSetupNodes.length !== 1 ||
+        storeReleaseSetupNodes[0]?.with?.['node-version-file'] !== 'package.json' ||
+        storeReleaseSetupNodes[0]?.with?.['node-version'] != null
+    ) {
+        errors.push(
+            '.github/workflows/store-release.yml: setup-node must use only node-version-file: package.json'
+        )
     }
 
     const nodeVersionSteps = getSteps(nodeVersionWorkflow, 'check')

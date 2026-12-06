@@ -34,6 +34,9 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
+      - name: Check application version settings
+        run: npm run check:app-version
+
       - name: Build the app
         uses: tauri-apps/tauri-action@v1
         env:

@@ -32,7 +32,7 @@ HTML レポートは `npx playwright show-report` で開けます。
 
 ## Node.js バージョン設定の確認
 
-コミット前に Husky がステージ済み設定を検査し、`package.json` の `engines.node` を基準に `volta.node`、`npm-shrinkwrap.json`、Amplify のバージョンと E2E・Release の GitHub Actions の参照設定が一致していることを確認します。`engines.node` は範囲指定ではなく正確なバージョンを指定してください。プルリクエスト時にも [node-version.yml](.github/workflows/node-version.yml) で同じ検査と検査スクリプトのテストを実行します。ローカルで手動実行する場合は `npm run check:node-version` と `npm run test:node-version` を使います。
+コミット前に Husky がステージ済み設定を検査し、`package.json` の `engines.node` を基準に `volta.node`、`npm-shrinkwrap.json`、Amplify のバージョンと E2E・Release・Store Release の GitHub Actions の参照設定が一致していることを確認します。`engines.node` は範囲指定ではなく正確なバージョンを指定してください。プルリクエスト時にも [node-version.yml](.github/workflows/node-version.yml) で同じ検査と検査スクリプトのテストを実行します。ローカルで手動実行する場合は `npm run check:node-version` と `npm run test:node-version` を使います。
 
 ## アプリのバージョン更新
 
@@ -44,9 +44,9 @@ npm run update-version -- r
 
 引数には更新する桁を指定します。
 
-- `M`：メジャーバージョンを上げ、マイナーとパッチを `0` にします。
-- `m`：マイナーバージョンを上げ、パッチを `0` にします。
-- `r`：パッチバージョンを上げます。
+-   `M`：メジャーバージョンを上げ、マイナーとパッチを `0` にします。
+-   `m`：マイナーバージョンを上げ、パッチを `0` にします。
+-   `r`：パッチバージョンを上げます。
 
 スクリプトは `package.json` と Tauri の `Cargo.toml` を更新し、npm と Cargo のロックファイルを再生成します。再生成で依存パッケージのバージョンも変わる場合があるため、終了後にアプリバージョンの整合性を確認し、ロックファイルを含む差分を確認してください。
 
@@ -137,3 +137,62 @@ npm run tauri build
 ```
 
 GitHub Actions のリリース設定は [release.yml](.github/workflows/release.yml) を参照してください。この手順はローカルの Windows 環境向けです。
+
+## Microsoft Store への更新申請
+
+[release.yml](.github/workflows/release.yml) は `main` への push で Windows 用 MSI を含む GitHub Release の下書きを作ります。下書きを公開すると [store-release.yml](.github/workflows/store-release.yml) が起動し、リリースの MSI を既存の MSIX Packaging Tool 変換テンプレートで MSIX 化し、パッケージ ID・発行者・版・アーキテクチャを検証します。申請は初期状態では無効です。変換結果を確認してから有効にしてください。
+
+### Windows ランナー
+
+MSIX Packaging Tool の自動変換には、管理者権限で実行できる Windows の自己ホスト GitHub Actions ランナーが必要です。GitHub ホストランナーに変換環境を期待せず、MSIX Packaging Tool と Windows SDK の `MakeAppx.exe` が利用できる専用ランナーを用意し、`self-hosted`、`Windows`、`msix-packaging-tool` のラベルを付けてください。変換テンプレートが VM またはリモート変換機を指定する場合は、その環境をランナーから利用できるようにします。既定のローカル変換を使う場合は、前回の MSI の状態が混入しないよう、変換ごとに初期状態へ戻せる専用ランナーを使ってください。ランナーから `MsixPackagingTool.exe` と `MakeAppx.exe` を PATH で呼び出せることも確認します。
+
+MSIX Packaging Tool で Tauri MSI を変換し、Partner Center の既存パッケージと同じ ID・発行者を含む変換テンプレートを用意します。テンプレートに記録されたインストーラーのパス、出力先、版は workflow が実行時に置き換えます。テンプレートは設定値やマシン情報を含む可能性があるため、リポジトリには追加せず、UTF-8 の XML ファイルを Base64 化して `microsoft-store` Environment の Secret `MSIX_CONVERSION_TEMPLATE_BASE64` に登録してください。
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes('.\ConversionTemplate.xml'))
+```
+
+このコマンドの出力をチャットやログに貼らず、GitHub の `microsoft-store` Environment Secret の値として直接登録してください。テンプレートで VM またはリモート変換機のパスワードが必要な場合だけ、同じ Environment に `MSIX_CONVERSION_MACHINE_PASSWORD` Secret も登録します。
+
+### GitHub の設定
+
+Store 用 workflow を初めて実行する前に、リポジトリの **Settings → Environments → New environment** で `microsoft-store` Environment を作成し、保護ルールを設定してください。Environment が存在しないまま workflow を実行すると、GitHub が保護ルールなしで自動作成する場合があります。
+
+**Required reviewers** に自分の GitHub アカウントを追加します。Release を公開した本人が承認する運用では **Prevent self-review** を有効にしないでください。また、承認待ちを管理者が迂回できないよう **Allow administrators to bypass configured protection rules** を無効にしてください。設定を保存してから Release を公開すると、`store-release.yml` の `submit` ジョブは承認されるまで開始されず、Windows ランナーの利用、MSIX 変換、Store 申請は実行されません。GitHub のプランやリポジトリの公開範囲によって Environment の保護ルールを利用できない場合は、この承認ゲートが有効にならないため、先に利用可能性を確認してください。
+
+Store 用の認証情報と変換テンプレートは、リポジトリの **Settings → Environments → microsoft-store → Environment secrets** に登録します。Environment Secret は承認ゲートを通過した `submit` ジョブで利用されます。ストア製品 ID、パッケージ ID、発行者、アーキテクチャは Partner Center の公開済みパッケージと照合してください。
+
+次の Variable は **Settings → Secrets and variables → Actions → Variables** にリポジトリ Variable として登録します。特に `MSSTORE_PRODUCT_ID` は workflow の `concurrency` グループの決定にも使うため、Environment Variable ではなくリポジトリ Variable にしてください。
+
+| 名前                         | 値                                                                  |
+| ---------------------------- | ------------------------------------------------------------------- |
+| `MSSTORE_PRODUCT_ID`         | `Aurora Flash` の Partner Center 製品 ID                            |
+| `MSIX_PACKAGE_NAME`          | 既存 MSIX の Identity Name                                          |
+| `MSIX_PUBLISHER`             | 既存 MSIX の Identity Publisher                                     |
+| `MSIX_PACKAGE_ARCHITECTURE`  | 既存パッケージの `x86`、`x64`、`arm64` または `neutral`             |
+| `MSIX_BASE_VERSION`          | 現在 Store に公開済みの 4 桁パッケージ版。確認済みの値は `0.42.1.0` |
+| `MSSTORE_SUBMISSION_ENABLED` | 最初は `false` または未設定。MSIX を確認した後にのみ `true`         |
+
+`microsoft-store` Environment の **Environment secrets** に次を登録します。
+
+| 名前                               | 値                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------- |
+| `AZURE_AD_TENANT_ID`               | Partner Center と関連付けた Entra テナント ID                       |
+| `AZURE_AD_APPLICATION_CLIENT_ID`   | Partner Center で Manager 権限を付与したアプリ登録のクライアント ID |
+| `AZURE_AD_APPLICATION_SECRET`      | 上記アプリ登録のクライアントシークレット                            |
+| `SELLER_ID`                        | Partner Center の Seller ID                                         |
+| `MSIX_CONVERSION_TEMPLATE_BASE64`  | 上記 MSIX Packaging Tool 変換テンプレートの Base64 値               |
+| `MSIX_CONVERSION_MACHINE_PASSWORD` | 変換テンプレートの VM またはリモート変換機が要求する場合のみ設定    |
+
+同名の Repository Secret は削除し、このリポジトリで利用可能な同名の Organization Secret は本リポジトリへのアクセスを解除してください。Environment Secret が設定されていればそちらが優先されますが、未登録や名前違いの場合にリポジトリまたは組織レベルの Secret が使われることを防げます。GitHub に登録済みの Secret 値は再表示できないため、元の値を用意して Environment Secret として登録し直してください。
+
+Partner Center のアプリは既に公開済みの無料アプリである必要があります。Entra アプリ登録には Microsoft の手順に従って Partner Center の `Manager` 権限を割り当てます。Secret の値はチャットや workflow ログに出さないでください。
+
+### 動作と安全確認
+
+1. まず `MSSTORE_SUBMISSION_ENABLED` を `false` のまま、GitHub Release の下書きを公開します。workflow は MSI を MSIX 化し、Windows SDK で開けることを確認してから `store-msix-<tag>` 成果物を 7 日間保存します。初回の公開リリースは GitHub 上で公開されますが、Store には申請されません。
+2. 成果物の MSIX を確認し、既存 MSIX からの更新としてインストール・起動・保存データの互換性を検証します。workflow はパッケージ ID 等の一致を検証しますが、実機でのアプリ動作やデータ移行までは検証しません。
+3. Partner Center に別の編集中・審査中の申請がないことを確認してから `MSSTORE_SUBMISSION_ENABLED` を `true` にし、該当する workflow run を再実行します。申請前にも CLI の状態確認を行い、保留中または判定不能なら停止します。
+4. 審査が完了し Store で公開された後、`MSIX_BASE_VERSION` を公開版（例：`0.43.1.0`）へ更新します。次の Release タグ `v0.44.0` は `0.44.0.0` として扱われ、現在の baseline より大きい場合のみ進みます。
+
+`msstore publish` は Partner Center の既存申請下書きを作り直します。この workflow は状態を確認できない場合も停止しますが、Partner Center を同時に人が編集する競合までは防げません。審査中・編集中の申請がある間は実行しないでください。提出後も Microsoft の審査があり、GitHub Release の公開と Store での公開は同時ではありません。

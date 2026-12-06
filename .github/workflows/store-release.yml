@@ -1,0 +1,164 @@
+name: Microsoft Store release
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: read
+
+concurrency:
+  group: msstore-${{ vars.MSSTORE_PRODUCT_ID }}
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: github.event.release.prerelease == false
+    environment: microsoft-store
+    runs-on:
+      - self-hosted
+      - Windows
+      - msix-packaging-tool
+    timeout-minutes: 90
+    env:
+      MSIX_WORK_DIR: C:\msix-work\${{ github.run_id }}-${{ github.run_attempt }}
+      MSIX_BASE_VERSION: ${{ vars.MSIX_BASE_VERSION }}
+      MSIX_PACKAGE_NAME: ${{ vars.MSIX_PACKAGE_NAME }}
+      MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+      MSIX_PACKAGE_ARCHITECTURE: ${{ vars.MSIX_PACKAGE_ARCHITECTURE }}
+      MSSTORE_PRODUCT_ID: ${{ vars.MSSTORE_PRODUCT_ID }}
+      MSSTORE_SUBMISSION_ENABLED: ${{ vars.MSSTORE_SUBMISSION_ENABLED }}
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+
+      - name: Validate release and select MSI
+        id: release
+        run: node scripts/check-store-release.cjs
+        shell: pwsh
+
+      - name: Download MSI from the published release
+        uses: actions/github-script@v8
+        env:
+          MSI_ASSET_ID: ${{ steps.release.outputs.msi_asset_id }}
+          MSI_ASSET_SIZE: ${{ steps.release.outputs.msi_asset_size }}
+          MSIX_WORK_DIR: ${{ env.MSIX_WORK_DIR }}
+        with:
+          script: |
+            const fs = require('node:fs')
+            const path = require('node:path')
+            const assetId = Number(process.env.MSI_ASSET_ID)
+            const assetSize = Number(process.env.MSI_ASSET_SIZE)
+            if (
+              !Number.isSafeInteger(assetId) ||
+              assetId <= 0 ||
+              !Number.isSafeInteger(assetSize) ||
+              assetSize <= 0
+            ) {
+              throw new Error('The release MSI asset ID or size is invalid.')
+            }
+
+            const response = await github.rest.repos.getReleaseAsset({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              asset_id: assetId,
+              headers: { accept: 'application/octet-stream' },
+            })
+            const data = response.data
+            const msi = Buffer.isBuffer(data)
+              ? data
+              : typeof data === 'string'
+                ? Buffer.from(data, 'binary')
+                : Buffer.from(data)
+            if (msi.length !== assetSize) {
+              throw new Error('Downloaded MSI size does not match the published release asset.')
+            }
+            if (msi.subarray(0, 8).toString('hex') !== 'd0cf11e0a1b11ae1') {
+              throw new Error('The selected release asset is not a valid MSI file.')
+            }
+
+            fs.mkdirSync(process.env.MSIX_WORK_DIR, { recursive: true })
+            fs.writeFileSync(path.join(process.env.MSIX_WORK_DIR, 'aurora-flash.msi'), msi)
+
+      - name: Convert and validate the MSIX package
+        id: package
+        shell: pwsh
+        env:
+          MSIX_PACKAGE_VERSION: ${{ steps.release.outputs.package_version }}
+          MSIX_SOURCE_MSI: ${{ env.MSIX_WORK_DIR }}\aurora-flash.msi
+          MSIX_OUTPUT_FILE: ${{ env.MSIX_WORK_DIR }}\AuroraFlash.msix
+          MSIX_CONVERSION_TEMPLATE_BASE64: ${{ secrets.MSIX_CONVERSION_TEMPLATE_BASE64 }}
+          MSIX_CONVERSION_MACHINE_PASSWORD: ${{ secrets.MSIX_CONVERSION_MACHINE_PASSWORD }}
+        run: .\scripts\prepare-store-msix.ps1
+
+      - name: Upload MSIX for inspection
+        uses: actions/upload-artifact@v6
+        with:
+          name: store-msix-${{ github.event.release.tag_name }}
+          path: ${{ env.MSIX_WORK_DIR }}\AuroraFlash.msix
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Explain disabled Store submission
+        if: vars.MSSTORE_SUBMISSION_ENABLED != 'true'
+        run: Write-Host 'MSIX conversion and validation succeeded. Store submission is disabled; set the MSSTORE_SUBMISSION_ENABLED repository variable to true after verifying the package.'
+        shell: pwsh
+
+      - name: Configure Microsoft Store CLI
+        if: vars.MSSTORE_SUBMISSION_ENABLED == 'true'
+        uses: microsoft/microsoft-store-apppublisher@v1.1
+
+      - name: Configure Store credentials
+        if: vars.MSSTORE_SUBMISSION_ENABLED == 'true'
+        shell: pwsh
+        env:
+          AZURE_AD_APPLICATION_CLIENT_ID: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+          AZURE_AD_APPLICATION_SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+          AZURE_AD_TENANT_ID: ${{ secrets.AZURE_AD_TENANT_ID }}
+          SELLER_ID: ${{ secrets.SELLER_ID }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($name in @('AZURE_AD_APPLICATION_CLIENT_ID', 'AZURE_AD_APPLICATION_SECRET', 'AZURE_AD_TENANT_ID', 'SELLER_ID', 'MSSTORE_PRODUCT_ID')) {
+            if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {
+              throw "Required Store configuration is missing: $name"
+            }
+          }
+          msstore reconfigure --tenantId $env:AZURE_AD_TENANT_ID --sellerId $env:SELLER_ID --clientId $env:AZURE_AD_APPLICATION_CLIENT_ID --clientSecret $env:AZURE_AD_APPLICATION_SECRET
+          if ($LASTEXITCODE -ne 0) { throw 'Microsoft Store CLI configuration failed.' }
+
+      - name: Stop if a Partner Center submission is pending
+        if: vars.MSSTORE_SUBMISSION_ENABLED == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $status = (& msstore submission status $env:MSSTORE_PRODUCT_ID 2>&1 | Out-String)
+          $env:MSSTORE_STATUS_EXIT_CODE = [string]$LASTEXITCODE
+          $env:MSSTORE_SUBMISSION_STATUS = $status
+          node scripts/check-store-submission-status.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Partner Center status is pending or could not be verified; refusing to replace a draft.' }
+
+      - name: Submit MSIX to Microsoft Store
+        if: vars.MSSTORE_SUBMISSION_ENABLED == 'true'
+        shell: pwsh
+        env:
+          MSIX_OUTPUT_FILE: ${{ env.MSIX_WORK_DIR }}\AuroraFlash.msix
+        run: |
+          msstore publish "$env:MSIX_OUTPUT_FILE" --appId "$env:MSSTORE_PRODUCT_ID"
+          if ($LASTEXITCODE -ne 0) { throw 'Microsoft Store submission failed.' }
+
+      - name: Remove temporary package files
+        if: always()
+        shell: pwsh
+        run: |
+          $workDir = $env:MSIX_WORK_DIR
+          if ($workDir -like 'C:\msix-work\*' -and (Test-Path -LiteralPath $workDir)) {
+            Remove-Item -LiteralPath $workDir -Recurse -Force
+          }
